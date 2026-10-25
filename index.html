@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f1eb" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stop by Stop">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}html{-webkit-text-size-adjust:100%}body{margin:0}</style>
+<title>Stop by Stop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Design plan. Palette: warm charcoal neutrals so photos read true, one amber accent (film halation) used only for the current step and active state, a cool teal as its complement for completion. Type: Instrument Serif for titles (editorial, photo-magazine), Instrument Sans for interface, IBM Plex Mono for readouts and values like a camera's info panel. Layout: image-led. The sample frame is the hero, levels are horizontal rows like a LUT library, panels read like Lightroom mobile. Dark-first by design, with a mirrored light theme. */
+:root{
+  --bg:#121110; --bg2:#1b1a18; --bg3:#252321; --line:#2f2d2a; --line2:#3b3834;
+  --fg:#f1ede6; --fg2:#a8a29a; --fg3:#6f6a63;
+  --accent:#e2a757; --accent-ink:#1b1206; --accent-dim:#5a4324;
+  --teal:#78bdb2; --teal-dim:#1d3a37;
+  --ok:#7fc08f; --ok-dim:#1d3526; --err:#dd8b74; --err-dim:#3b241d;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:"Instrument Sans","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --r:14px; --r2:10px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f4f1eb;--bg2:#fbfaf7;--bg3:#ebe7e0;--line:#dcd6cd;--line2:#c9c2b7;--fg:#1c1a17;--fg2:#6a645c;--fg3:#9c968d;--accent:#b4761c;--accent-ink:#fff;--accent-dim:#e9d6b6;--teal:#2f7f75;--teal-dim:#d3e7e3;--ok:#2f7c48;--ok-dim:#d8ecdd;--err:#a9452f;--err-dim:#f3ded7;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f4f1eb;--bg2:#fbfaf7;--bg3:#ebe7e0;--line:#dcd6cd;--line2:#c9c2b7;--fg:#1c1a17;--fg2:#6a645c;--fg3:#9c968d;--accent:#b4761c;--accent-ink:#fff;--accent-dim:#e9d6b6;--teal:#2f7f75;--teal-dim:#d3e7e3;--ok:#2f7c48;--ok-dim:#d8ecdd;--err:#a9452f;--err-dim:#f3ded7;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:30;background:var(--bg)}
+.k,.crumb,.stats,.lcard .n,.sl,.readout .k{font-family:var(--mono)}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top, 0px);z-index:20;background:color-mix(in srgb, var(--bg) 86%, transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.brand{font-family:var(--serif);font-size:22px;letter-spacing:.01em;text-decoration:none;color:var(--fg);display:flex;align-items:baseline;gap:10px}
+.brand small{font-family:var(--mono);font-size:10px;color:var(--fg3);letter-spacing:.18em}
+.stats{display:flex;gap:14px;font-size:11px;color:var(--fg3);letter-spacing:.08em;text-transform:uppercase}
+.stats b{color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb, var(--bg) 90%, transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom, 0px)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.tabs a{display:grid;justify-items:center;gap:4px;padding:10px 4px 8px;text-decoration:none;color:var(--fg3);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tabs a.on{color:var(--accent)}
+main{padding-bottom:100px}
+.view{display:none}
+.view.on{display:block}
+
+/* home */
+.hero{position:relative;margin-top:14px;border-radius:var(--r);overflow:hidden;background:var(--bg2);border:1px solid var(--line)}
+.hero canvas{width:100%;height:auto;display:block;aspect-ratio:4/3}
+.hero .over{position:absolute;inset:auto 0 0 0;padding:70px 18px 18px;background:linear-gradient(to top, rgba(10,9,8,.92), rgba(10,9,8,.55) 45%, transparent);color:#f1ede6;display:grid;gap:4px}
+.hero .over .k{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.hero .over h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,6vw,44px);line-height:1;margin:0;letter-spacing:-.005em;text-wrap:balance}
+.hero .over p{margin:4px 0 0;color:rgba(241,237,230,.72);font-size:14.5px;max-width:52ch}
+.hero .cta{position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);padding:8px 12px;border-radius:999px;text-decoration:none}
+.intro{margin:20px 0 6px;color:var(--fg2);font-size:15px;max-width:60ch}
+
+.level{margin:26px 0 8px}
+.lhead{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;margin-bottom:12px}
+.lhead canvas{width:72px;height:54px;border-radius:8px;display:block;border:1px solid var(--line)}
+.lhead h2{font-family:var(--serif);font-weight:400;font-size:26px;margin:0;line-height:1;letter-spacing:0}
+.lhead .sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg3);margin-top:4px}
+.lhead .pct{font-family:var(--mono);font-size:11px;color:var(--fg2);text-align:right;display:grid;gap:6px;justify-items:end}
+.lhead .pb{height:2px;background:var(--line2);width:90px;border-radius:2px;overflow:hidden}
+.lhead .pb i{display:block;height:100%;background:var(--teal);width:0}
+.row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.lcard{flex:0 0 190px;scroll-snap-align:start;display:grid;grid-template-rows:auto 1fr auto;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r2);padding:12px 12px 11px;text-decoration:none;color:var(--fg);min-width:0;min-height:128px;transition:border-color .15s, transform .15s}
+.lcard:hover{border-color:var(--line2);transform:translateY(-1px)}
+.lcard .n{font-size:11px;color:var(--fg3);letter-spacing:.1em;display:flex;justify-content:space-between;align-items:center}
+.lcard .n .st{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:10px;color:var(--teal)}
+.lcard.done .n .st{border-color:var(--teal);background:var(--teal-dim)}
+.lcard.next{border-color:var(--accent)}
+.lcard b{font-family:var(--sans);font-weight:500;font-size:15.5px;line-height:1.25;display:block;text-wrap:balance}
+.lcard small{font-family:var(--mono);font-size:10.5px;color:var(--fg3);letter-spacing:.06em}
+.lcard.lab-card small::after{content:"  LAB";color:var(--accent)}
+
+/* lesson */
+.lesson{padding-block:18px 10px}
+.crumb{font-size:10.5px;color:var(--fg3);letter-spacing:.14em;text-transform:uppercase;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.crumb a{text-decoration:none;color:var(--accent)}
+.lesson h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,6.5vw,52px);line-height:1.02;margin:10px 0 10px;letter-spacing:-.005em;text-wrap:balance}
+.idea{border-left:2px solid var(--accent);padding:4px 0 4px 16px;margin:16px 0 22px;font-family:var(--serif);font-size:21px;line-height:1.3;color:var(--fg);max-width:34ch}
+.idea .k{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
+.body{color:var(--fg);font-size:16px}
+.body p,.body li{max-width:64ch;color:color-mix(in srgb, var(--fg) 86%, var(--fg2))}
+.body b{color:var(--fg);font-weight:600}
+.body h3{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg3);margin:26px 0 8px}
+.body ul,.body ol{padding-left:1.15em}
+.body li{margin:5px 0}
+.body table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+.body th,.body td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.body th{font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3)}
+.tblx{overflow-x:auto}
+.safety{border:1px solid var(--err);border-radius:var(--r2);padding:12px 14px;margin:16px 0;background:var(--err-dim)}
+.safety .k{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--err);display:block;margin-bottom:6px}
+.task{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r2);padding:14px 16px;margin:22px 0;font-size:15.5px}
+.task .k{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:6px}
+.lnav{display:flex;justify-content:space-between;gap:10px;margin:26px 0 10px;flex-wrap:wrap;align-items:center}
+.btn{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding:10px 14px;border:1px solid var(--line2);background:transparent;color:var(--fg);border-radius:999px;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--fg2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+/* quiz */
+.quiz{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:22px 0}
+.quiz h3{font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg3);margin:0 0 12px}
+.q{margin:12px 0 18px}
+.q p{margin:0 0 10px;font-weight:500;font-size:16px}
+.opts{display:grid;gap:6px}
+.opts button{text-align:left;padding:11px 14px;border:1px solid var(--line);background:var(--bg3);color:var(--fg);border-radius:var(--r2);cursor:pointer;font-size:15px;transition:border-color .15s}
+.opts button:hover{border-color:var(--fg2)}
+.opts button.right{border-color:var(--ok);background:var(--ok-dim)}
+.opts button.wrong{border-color:var(--err);background:var(--err-dim)}
+.why{font-size:14px;color:var(--fg2);margin-top:8px;display:none;padding-left:14px;border-left:1px solid var(--line2)}
+.why.on{display:block}
+.qscore{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg3)}
+
+/* lab shells */
+.lab{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:18px 0;display:grid;gap:14px}
+.lab .k{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.lab canvas{width:100%;height:auto;display:block;border-radius:8px;background:#000}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.ctrl{display:grid;gap:12px;align-content:start}
+.ctrl label{display:grid;gap:4px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg3)}
+.ctrl label b{font-weight:500;color:var(--fg);font-size:14px;letter-spacing:0;text-transform:none}
+.ctrl select,select{font:inherit;font-family:var(--mono);font-size:12px;padding:8px 10px;background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:8px}
+.readout{font-size:14px;display:grid;gap:5px;color:var(--fg2)}
+.readout b{color:var(--fg);font-weight:600}
+.readout .v{font-family:var(--serif);font-size:20px;color:var(--fg)}
+.ok{color:var(--ok)} .bad{color:var(--err)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border:1px solid var(--line);background:var(--bg3);color:var(--fg2);border-radius:999px;cursor:pointer}
+.chips button:hover{border-color:var(--fg2);color:var(--fg)}
+.chips button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* sliders, Lightroom-like */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line2);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--fg);border:3px solid var(--bg2);box-shadow:0 0 0 1px var(--line2);margin-top:-7px;cursor:pointer}
+input[type=range]:active::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{background:var(--accent)}
+input[type=range]::-moz-range-track{height:2px;background:var(--line2);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--fg);border:2px solid var(--bg2);box-shadow:0 0 0 1px var(--line2);cursor:pointer}
+input[type=range]:active::-moz-range-thumb{background:var(--accent)}
+
+/* edit sandbox */
+.edit{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.95fr);gap:14px}
+@media (max-width:820px){.edit{grid-template-columns:1fr}}
+.stage{display:grid;gap:8px;align-content:start}
+.stage .bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hist{width:100%;height:56px;display:block;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.panels{display:grid;gap:6px;align-content:start}
+details.panel{background:var(--bg3);border:1px solid var(--line);border-radius:var(--r2)}
+details.panel summary{list-style:none;cursor:pointer;padding:11px 14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg2);display:flex;justify-content:space-between;align-items:center}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary::after{content:"+";font-size:14px;color:var(--fg3)}
+details.panel[open] summary::after{content:"\2212"}
+details.panel summary .hint{font-size:10px;color:var(--fg3);letter-spacing:.1em;margin-left:auto;margin-right:10px}
+details.panel.focus{border-color:var(--accent)}
+details.panel.focus summary{color:var(--accent)}
+details.panel .in{padding:2px 14px 12px;display:grid;gap:6px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center;font-size:11px;letter-spacing:.06em;color:var(--fg2);text-transform:uppercase}
+.sl span{color:var(--fg);font-variant-numeric:tabular-nums;font-size:12px}
+.sl input[type=range]{grid-column:1/-1}
+.swatches{display:flex;gap:5px;margin:4px 0 6px}
+.swatches button{flex:1;height:20px;border:2px solid transparent;border-radius:6px;cursor:pointer}
+.swatches button.on{border-color:var(--fg)}
+.tiny{font-size:13px;color:var(--fg3);max-width:62ch}
+
+/* review and progress */
+.pv{padding-block:22px 10px}
+.pv h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,6vw,48px);margin:0 0 8px;line-height:1;letter-spacing:-.005em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:16px 0}
+.tile{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r2);padding:14px}
+.tile .k{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg3)}
+.tile b{font-family:var(--serif);font-weight:400;font-size:34px;display:block;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.empty{background:var(--bg2);border:1px dashed var(--line2);border-radius:var(--r);padding:20px;color:var(--fg2)}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:7px 11px;border-radius:999px;border:1px solid var(--line);color:var(--fg3)}
+.badge.on{border-color:var(--accent);color:var(--accent)}
+.danger{color:var(--err);border-color:var(--err)}
+.section-k{font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg3);margin:22px 0 8px}
+</style>
+
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home">Stop by Stop<small>PHOTO SCHOOL</small></a>
+  <div class="stats"><span>XP <b id="xp">0</b></span><span>Streak <b id="streak">0</b></span></div>
+</div></header>
+
+<main class="wrap">
+  <section id="v-home" class="view"></section>
+  <section id="v-lesson" class="view"></section>
+  <section id="v-lab" class="view"></section>
+  <section id="v-review" class="view"></section>
+  <section id="v-progress" class="view"></section>
+</main>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Path</a>
+  <a href="#lab" data-tab="lab"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 12h10M7 8h6M7 16h8"/></svg>Sandbox</a>
+  <a href="#review" data-tab="review"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Review</a>
+  <a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</a>
+</div></nav>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s);}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
+function clamp(x,a,b){return x<a?a:x>b?b:x;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+/* ===================== STATE ===================== */
+var KEY="stopbystop.v1";
+var S={done:{},quiz:{},missed:{},xp:0,days:[],seen:{}};
+try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); if(o&&typeof o==="object") S=Object.assign(S,o); } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} refreshStats(); }
+function today(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function touchDay(){ var t=today(); if(S.days.indexOf(t)<0){ S.days.push(t); S.days.sort(); } }
+function streak(){ if(!S.days.length) return 0; var n=0, d=new Date(); var t=today(); if(S.days.indexOf(t)<0){ d.setDate(d.getDate()-1); } for(;;){ var k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if(S.days.indexOf(k)<0) break; n++; d.setDate(d.getDate()-1); if(n>3650) break; } return n; }
+function refreshStats(){ $("#xp").textContent=S.xp; $("#streak").textContent=streak(); }
+
+/* ===================== CONTENT ===================== */
+var LEVELS=[
+{id:"b",name:"Beginner",sub:"Foundations",lessons:[
+{id:"b1",t:"What a photograph is",min:6,idea:"Light enters a lens, lands on a sensor, and is recorded as tone and colour inside a frame. Every lesson here is about one of those five words.",
+body:"<p>A camera is a box that controls how much light reaches a sensor and for how long. The lens decides what you see and how space feels. The sensor records brightness (tone) and hue (colour). You decide where the edges go (the frame).</p><h3>What makes a photo good</h3><p>Three things, in this order: <b>light</b>, <b>moment</b>, <b>frame</b>. Good light flatters anything. A real moment beats a perfect pose. The frame removes what does not help. Settings come last, and this course teaches them only so they stop getting in the way.</p><h3>How to use this app</h3><ul><li>Each lesson has one idea, a lab where the idea is easier to feel than read, a three-question quiz, and a shoot task.</li><li>Questions you miss go to Review. Come back to them a day later, then a week later. That spacing is what makes them stick.</li><li>The Sandbox is a small Lightroom. Every editing lesson opens it with only the relevant panel. Play there whenever you like.</li></ul>",
+quiz:[{q:"Which of these matters most to how a photo looks?",o:["The camera brand","The light","The megapixel count"],a:1,w:"Light shapes everything the sensor records. Brands and megapixels change little that a viewer notices."},{q:"What does the frame do?",o:["Adds sharpness","Decides what is left out","Controls brightness"],a:1,w:"Framing is choosing edges. What you exclude is as important as what you include."},{q:"What happens to a question you get wrong?",o:["Nothing","It goes to Review for spaced practice","The lesson is locked"],a:1,w:"Retrieval practice at spaced intervals is the most reliable way to remember."}],
+task:"Take ten photos of anything with your phone. For each, say out loud where the light is coming from. That habit is the foundation of everything else."},
+{id:"b2",t:"The exposure triangle",min:8,lab:"exposure",idea:"Aperture, shutter speed and ISO each change brightness by the same unit, a stop. Each also has a side effect, and the side effect is usually why you choose it.",
+body:"<p>A <b>stop</b> doubles or halves the light. All three controls are measured in stops, which is why they trade against each other.</p><ul><li><b>Aperture</b> (f-number): the size of the lens opening. Side effect: how much is in focus.</li><li><b>Shutter speed</b>: how long the sensor sees light. Side effect: motion blur or freeze.</li><li><b>ISO</b>: how much the signal is amplified. Side effect: grain.</li></ul><p>In the lab, change one slider and watch the meter. Then fix the brightness using a different slider. Notice that the brightness comes back but the picture is different: blur, motion or grain changed.</p><h3>The beginner shortcut</h3><p>Aperture priority mode with Auto ISO. You choose only the aperture, the camera chooses the rest. Set a minimum shutter speed of 1/250 so people stay sharp.</p>",
+quiz:[{q:"Moving from f/4 to f/2.8 does what?",o:["Halves the light","Doubles the light","Changes nothing but blur"],a:1,w:"Each full stop toward a smaller f-number doubles the light and also blurs the background more."},{q:"You raise ISO from 400 to 1600. What else changes?",o:["Depth of field","Motion blur","Grain"],a:2,w:"ISO's side effect is noise. Two stops up is more grain, nothing else."},{q:"Which mode lets you choose only the aperture?",o:["Shutter priority","Aperture priority","Manual"],a:1,w:"Aperture priority (A or Av) is the mode most photographers live in."}],
+task:"Photograph the same cup at f/2, f/5.6 and f/11, letting the camera fix the brightness. Compare the backgrounds."},
+{id:"b3",t:"Aperture and depth of field",min:7,lab:"exposure",labPreset:"dof",idea:"Depth of field is the slice of the scene that is sharp. A wide aperture makes it thin, a narrow one makes it deep.",
+body:"<p>f/2 is a big opening, f/16 a tiny one. The number is a fraction, which is why small numbers mean more light.</p><h3>What else changes depth of field</h3><ul><li><b>Distance to subject.</b> Closer means thinner.</li><li><b>Focal length.</b> Longer lenses make it thinner.</li><li><b>Sensor size.</b> Bigger sensors make it thinner at the same framing, which is why phones struggle to blur backgrounds.</li></ul><h3>When to use what</h3><table><tr><th>Aperture</th><th>Use</th></tr><tr><td>f/1.4 to f/2.8</td><td>One person, isolate from a messy background, low light</td></tr><tr><td>f/4 to f/5.6</td><td>Two or three people, enough sharpness for both</td></tr><tr><td>f/8 to f/11</td><td>Landscapes, groups, everything sharp</td></tr></table><p>Background blur is a tool for removing clutter, not a goal. A portrait where you cannot tell where you were has lost something.</p>",
+quiz:[{q:"Which gives the thinnest depth of field?",o:["f/8, far from the subject","f/2, close to the subject","f/11, close to the subject"],a:1,w:"Wide aperture plus close distance is the thinnest slice."},{q:"Two people side by side. Safe aperture?",o:["f/1.4","f/4 to f/5.6","f/16"],a:1,w:"f/4 to f/5.6 keeps both faces sharp while the background still softens."},{q:"Why do phones blur backgrounds poorly without software?",o:["Small sensor","Slow shutter","High ISO"],a:0,w:"Smaller sensors give deeper depth of field at the same framing."}],
+task:"Shoot one person at f/2 with a busy background, then at f/8. Which photo tells you more about where you were?"},
+{id:"b4",t:"Shutter speed and motion",min:6,lab:"exposure",labPreset:"motion",idea:"Shutter speed decides whether movement is frozen or blurred. Choose it for the subject, not for the light.",
+body:"<p>1/1000 freezes a running child. 1/250 holds a fidgeting one. 1/60 is the edge for a still person and a steady hand. 1/15 blurs almost anything that moves.</p><h3>Two kinds of blur</h3><ul><li><b>Subject blur.</b> The subject moved. Fix with a faster shutter.</li><li><b>Camera shake.</b> You moved. Fix with a faster shutter, stabilisation, or bracing. A rough rule is one over the focal length: 1/50 for a 50mm lens.</li></ul><h3>Creative slow shutter</h3><p>Waves at 1/4 become mist. A waving hand at 1/15 shows energy. Use it on purpose, not by accident.</p>",
+quiz:[{q:"Safe shutter speed for a crawling baby?",o:["1/30","1/60","1/250 or faster"],a:2,w:"Babies move faster than they look. 1/250 is the minimum, 1/500 safer."},{q:"A sharp background but a blurred child means",o:["Camera shake","Subject movement","Wrong aperture"],a:1,w:"If the background is sharp, the camera was steady. The subject moved."},{q:"Which is the slowest speed for handholding a 50mm lens, by the rule of thumb?",o:["1/50","1/500","1/5"],a:0,w:"One over the focal length. Stabilisation buys you a few stops below that."}],
+task:"Photograph moving water or traffic at 1/1000, 1/60 and 1/8. Then photograph a person waving at each speed."},
+{id:"b5",t:"ISO and noise",min:5,lab:"exposure",labPreset:"iso",idea:"ISO is amplification. It rescues dark scenes at the cost of grain. Modern cameras are clean to about 3200, and film-style grain makes the rest acceptable.",
+body:"<p>Think of ISO as the volume knob on a weak signal. Turn it up and you hear the music, but also the hiss. The hiss is noise.</p><h3>How to use it</h3><ul><li>Leave it on Auto with a ceiling, 6400 on a recent camera, 3200 on an older one.</li><li>Fix the shutter speed first. A grainy sharp photo is a photo. A clean blurry one is not.</li><li>Noise lives in the shadows. Underexposing then brightening in the edit adds more noise than shooting at a higher ISO in the first place.</li></ul>",
+quiz:[{q:"Grainy but sharp, or clean but blurred?",o:["Clean but blurred","Grainy but sharp","Neither is usable"],a:1,w:"Grain can be softened or embraced. Blur cannot be fixed."},{q:"Where does noise show first?",o:["Highlights","Midtones","Shadows"],a:2,w:"Shadows have the weakest signal, so amplification shows there first."},{q:"Which adds more noise?",o:["Shooting at ISO 3200 correctly exposed","Shooting at ISO 800 two stops under and brightening later","They are identical"],a:1,w:"Brightening in the edit amplifies the already weak shadow signal."}],
+task:"Shoot the same dim room at ISO 400, 1600 and 6400 with the camera fixing brightness. Print or view at full size. Decide your personal limit."},
+{id:"b6",t:"Focus: where the sharpness goes",min:6,idea:"The eye forgives grain, darkness and tilt. It does not forgive a soft eye. Focus is the one thing no edit can fix.",
+body:"<h3>The two focus modes</h3><ul><li><b>Single (AF-S).</b> Locks once. For still subjects. Half-press, recompose, shoot.</li><li><b>Continuous (AF-C).</b> Keeps adjusting. For anything that moves.</li></ul><h3>Where to focus</h3><p>On the nearest eye. At wide apertures the far eye may be soft and that is fine. Turn on face and eye detection and let the camera find it. Check your hit rate afterwards and raise the shutter speed if it is low.</p><h3>Bursts</h3><p>For a moving child, shoot three frames and keep the sharpest. Cheap insurance.</p>",
+quiz:[{q:"Which focus mode for a sleeping baby?",o:["Continuous","Single","Manual only"],a:1,w:"Nothing is moving. Lock once on the near eye."},{q:"At f/1.8 the far eye is soft. Is the photo ruined?",o:["Yes","No, if the near eye is sharp","Only if printed"],a:1,w:"The near eye is where the viewer looks. Soft far eye is normal at wide apertures."},{q:"Your hit rate on a running child is low. First fix?",o:["Raise shutter speed","Lower ISO","Use a wider aperture"],a:0,w:"Most soft shots of moving kids are motion blur, not missed focus."}],
+task:"Twenty frames of someone walking towards you with continuous focus. Count the sharp ones. Repeat next week and beat the number."},
+{id:"b7",t:"Light: quality and direction",min:8,lab:"light",idea:"Soft or hard depends only on the size of the light relative to the subject. Direction decides the shape of a face.",
+body:"<p>A big source close by is soft. A small or distant source is hard. The sun is huge but far away, so it acts as a point and gives hard light. A window with a person near it is soft.</p><h3>Direction</h3><p>Front light flattens. Side light shows shape. Back light makes outlines glow and faces dark unless you expose for them. Use the lab to drag a light around a face and watch the shadows.</p><h3>The free fix</h3><p>Turn the person, or move them. You cannot move the sun, but you can always move a person relative to a window.</p>",
+quiz:[{q:"What makes light soft?",o:["A large source close to the subject","A bright source","A warm source"],a:0,w:"Size relative to the subject is the only thing that sets softness."},{q:"Midday sun is hard because",o:["It is too bright","It acts as a tiny distant point","It is too warm"],a:1,w:"The sun is far away, so it behaves as a small source and casts crisp shadows."},{q:"A face has dark eye sockets. Likely cause?",o:["Light is too soft","Light is too high overhead","ISO too high"],a:1,w:"Overhead light drops shadows into the eye sockets. Lower the light or turn the person."}],
+task:"One face, one window. Make front light, side light and back light by turning the person. Which do you both prefer?"},
+{id:"b8",t:"Composition: subject, simplify, place",min:7,idea:"Pick one subject, remove everything that competes, then place it with intent. Most weak photos have no clear subject.",
+body:"<h3>Three steps</h3><ol><li><b>Subject.</b> Decide what the photo is about before you raise the camera.</li><li><b>Simplify.</b> Move, zoom, or change angle until the clutter is gone. Check the edges.</li><li><b>Place.</b> Off-centre usually feels alive. The rule of thirds is a shortcut for this. Horizons go on a third line, not the middle.</li></ol><h3>Eye level</h3><p>Photograph children and pets from their height. Photograph adults from slightly above or level. Looking down on a baby from standing height is the most common beginner frame and the least interesting.</p>",
+quiz:[{q:"Most weak photos fail because",o:["Wrong aperture","No clear subject","Too much grain"],a:1,w:"A frame without a subject gives the eye nowhere to land."},{q:"Where do horizons usually go?",o:["Dead centre","On a third line","Along the top edge"],a:1,w:"A centred horizon splits the frame in two. A third line creates emphasis on sky or ground."},{q:"Best height to photograph a crawling baby?",o:["Standing","Kneeling","Lying on the floor"],a:2,w:"Their eye level. It changes everything about the photo."}],
+task:"Ten photos where you can name the subject in one word and nothing else competes. Then five from your baby's or pet's eye level."},
+{id:"b9",t:"Colour basics and white balance",min:7,lab:"edit",panels:["wb"],labPreset:"wbcool",idea:"Light has a colour. White balance tells the camera what to call white. Match it and colours are true. Mismatch it on purpose and the photo takes on a mood.",
+body:"<p>Candle light is orange, midday sun is neutral, shade is blue. Your brain corrects for this, the camera records it. The number is kelvin: low is warm, high is cool.</p><h3>In camera</h3><p>Auto white balance is right most of the time. It goes wrong under mixed light (a warm lamp and a cool window) and with strongly coloured scenes.</p><h3>In the edit</h3><p>The lab opens with a photo that is too cool. Drag Temperature until the skin looks like skin. Then push it warmer than correct and notice the mood change. That deliberate warmth is the heart of most film looks.</p><h3>Tint</h3><p>The other axis, green to magenta. Fluorescent light needs magenta. Most daylight needs none.</p>",
+quiz:[{q:"A photo looks blue. Temperature should move",o:["Cooler","Warmer","Tint only"],a:1,w:"Add warmth to cancel a blue cast."},{q:"Which light is lowest in kelvin?",o:["Shade","Midday sun","Candle"],a:2,w:"Candle light is around 1800K, deeply orange."},{q:"What is your reference for correct white balance in a portrait?",o:["The wall","The sky","Skin"],a:2,w:"Skin sits in a narrow band of hues. If skin looks right, the photo looks right."}],
+task:"Photograph your partner by a window at auto white balance, then at the Cloudy and Shade presets. Notice how warmth changes the feeling."},
+{id:"b10",t:"Your first edit",min:9,lab:"edit",panels:["basic","wb"],labPreset:"flat",idea:"Edit in order: crop, exposure, highlights and shadows, white balance, then stop. A correct photo already looks finished.",
+body:"<p>Editing has two jobs. <b>Correction</b> makes the photo true. <b>Grading</b> gives it a feeling. Beginners mix them and overdo both. This lesson is correction only.</p><h3>The order</h3><ol><li><b>Crop and straighten.</b> Decide the frame first, so you judge only what stays.</li><li><b>Exposure.</b> Get the midtones right. Skin should look like skin, not grey.</li><li><b>Highlights down, shadows up.</b> Small moves to recover detail. Big moves look fake.</li><li><b>White balance.</b> Make skin right.</li><li><b>Stop.</b></li></ol><p>The lab opens with a flat, slightly dark photo. Follow the order and make it true. Then press Before to compare.</p>",
+quiz:[{q:"First move in an edit?",o:["Saturation","Crop and straighten","Grain"],a:1,w:"Set the frame first so every later judgement is about the final picture."},{q:"Face too dark, rest of the photo fine. Which slider?",o:["Exposure","Shadows","Whites"],a:1,w:"Shadows lifts the dark end only. Exposure would brighten everything."},{q:"When should you stop?",o:["When the histogram is flat","When the photo looks true","When every slider has been used"],a:1,w:"Correction is done when it looks real. Grading is a separate choice."}],
+task:"Edit five phone photos using only the order above. Show your partner the before and after. If they say it looks edited, you went too far."}
+]},
+{id:"i",name:"Intermediate",sub:"Craft",lessons:[
+{id:"i1",t:"Reading the histogram",min:6,lab:"edit",panels:["basic"],labPreset:"clip",idea:"The histogram shows where your tones sit. Piles against either edge mean lost detail. Neither is wrong, but both should be chosen.",
+body:"<p>Dark on the left, bright on the right, height is how many pixels. A pile against the right edge is blown highlights, which no edit recovers. A pile against the left is crushed shadows.</p><h3>Use it for</h3><ul><li>Checking a bright sky or a white dress before the moment is gone.</li><li>Seeing whether a dark photo has real shadow detail to lift.</li><li>Ignoring the screen, which lies in bright sun.</li></ul><p>In the lab the photo has clipped highlights in the window. Watch the right edge of the histogram as you bring Highlights down and Whites down. The window detail comes back, then stops coming back, which is the clipping point.</p>",
+quiz:[{q:"A spike against the right edge means",o:["Too much contrast","Blown highlights","High ISO"],a:1,w:"Pixels at pure white with no detail."},{q:"Which tool recovers a slightly bright sky?",o:["Highlights down","Exposure up","Saturation"],a:0,w:"Highlights targets the bright end only."},{q:"A silhouette shows a big pile on the left. Is that a mistake?",o:["Always","Never","Only if unintended"],a:2,w:"Crushed shadows are a choice in a silhouette. The histogram tells you, it does not judge."}],
+task:"Photograph a bright window scene three ways and check the histogram each time. Find the exposure that keeps the window and the room."},
+{id:"i2",t:"Portrait light patterns",min:8,lab:"light",labPreset:"rembrandt",idea:"Every classic portrait pattern is one variable: the angle of the light from the camera axis. Learn four and you can read any face.",
+body:"<ul><li><b>Butterfly.</b> Light in front and above. Symmetrical nose shadow. Glamour.</li><li><b>Loop.</b> A little to the side. Small nose shadow. The safe, flattering everyday light.</li><li><b>Rembrandt.</b> About 45 degrees and above. A triangle of light on the far cheek. Moody.</li><li><b>Split.</b> Ninety degrees. Half the face lit.</li></ul><h3>Short and broad</h3><p>Short lighting lights the side of the face turned away from camera. It slims and adds depth. Broad lights the near side, flatter and more open. Turn the head, not the light, to switch.</p><h3>Window light</h3><p>A window is a soft source with one direction. Stand the person beside it, not facing it, and you get loop or Rembrandt for free.</p>",
+quiz:[{q:"A triangle of light on the shadow cheek is",o:["Loop","Rembrandt","Butterfly"],a:1,w:"Rembrandt, after the painter who used a high window."},{q:"To slim a face with the same window",o:["Light the side away from camera (short)","Light the near side (broad)","Use front light"],a:0,w:"Short lighting puts the shadow on the camera side, which narrows the face."},{q:"Loop lighting is made by moving the light",o:["Directly in front","Slightly to one side","Behind the subject"],a:1,w:"A small angle makes a small nose shadow that loops down to one side."}],
+task:"Make all four patterns with one window and one face. Then make loop lighting both short and broad by turning the head."},
+{id:"i3",t:"Lenses and perspective",min:7,idea:"Perspective comes from where you stand, not from the lens. The lens only decides how much of that view you keep.",
+body:"<table><tr><th>Focal length</th><th>Feels like</th><th>Good for</th></tr><tr><td>24 to 28mm</td><td>Wide, inside the scene</td><td>Rooms, streets, landscapes</td></tr><tr><td>35mm</td><td>How you remember a moment</td><td>Everyday life, family at home</td></tr><tr><td>50mm</td><td>Natural distance</td><td>People, half body, details</td></tr><tr><td>85mm and up</td><td>Compressed, intimate</td><td>Headshots, outdoor portraits</td></tr></table><h3>Compression</h3><p>Stand far back with a long lens and the background looks pulled in close. Stand near with a wide lens and the nose grows. It is the distance doing this, the lens just crops.</p><h3>One lens for a year</h3><p>Many teachers set this limit. With one focal length you learn where to stand, and your photos get a consistent feel.</p>",
+quiz:[{q:"Big nose in a close portrait is caused by",o:["The wide lens","Standing too close","High ISO"],a:1,w:"Distance distorts. The wide lens only lets you stand that close and still fit the face."},{q:"Which focal length feels closest to memory for family life?",o:["24mm","35mm","135mm"],a:1,w:"35mm is wide enough for context and natural enough for people."},{q:"Compression (background pulled in) comes from",o:["A long lens","Standing far away","A wide aperture"],a:1,w:"Standing far away flattens the relative sizes. The long lens keeps the subject big."}],
+task:"Photograph a person from one, three and six metres, zooming or cropping to keep them the same size. Compare the background and the face."},
+{id:"i4",t:"Composition II: depth and direction",min:7,idea:"Layers give depth, lines give a path, frames give presence, lead room gives the eye somewhere to go.",
+body:"<ul><li><b>Layers.</b> Something in front, the subject, something behind. A flat picture becomes a place.</li><li><b>Leading lines.</b> A jetty, a shoreline, a path. The eye follows a line to its end, so put the subject there.</li><li><b>Frame within a frame.</b> A doorway or window. The viewer feels inside the scene.</li><li><b>Lead room.</b> Space in front of a face or a moving body. A person looking right sits on the left.</li><li><b>Negative space.</b> A small figure in a big calm ground. Mood comes from the ground.</li></ul><h3>Edges</h3><p>Before you press the shutter, run your eye around all four edges. Half a head, a bright corner, a pole from a scalp: all cheap to fix now and expensive later.</p>",
+quiz:[{q:"A person looking left should be placed",o:["On the left","On the right","Centre"],a:1,w:"Lead room goes in the direction of the gaze, so the person sits on the right."},{q:"Depth in a flat scene comes from",o:["Higher contrast","Foreground, subject, background layers","A faster shutter"],a:1,w:"Layers at different distances are read as depth."},{q:"Last check before pressing the shutter?",o:["ISO","The four edges","The histogram"],a:1,w:"Edges are where clutter hides."}],
+task:"Six days, one tool each day, five photos a day. Day seven: which tool felt most like you?"},
+{id:"i5",t:"Tone and the curve",min:9,lab:"edit",panels:["basic","curve"],labPreset:"flat",idea:"Contrast is the distance between darks and lights. The curve is the shape between them, and that shape is most of the difference between digital and film.",
+body:"<h3>Basic panel tone tools</h3><ul><li><b>Contrast</b> pushes darks and lights apart around the middle.</li><li><b>Whites and Blacks</b> set the end points. Hold Alt or Option in Lightroom to see clipping.</li></ul><h3>The curve</h3><p>A straight diagonal is no change. Pull the bottom-left point up and blacks become dark grey (a fade). Pull the top-right point down and whites stop clipping (roll-off). A gentle S adds midtone contrast. Digital sensors record a straight line and clip hard. Film compresses both ends softly. That is why a lifted, rolled curve reads as film.</p><p>In the lab, set Lift to about 12, Roll to about 15, and S to about 10. Then try the Film preset chip and compare.</p>",
+quiz:[{q:"Lifting the bottom-left point of the curve",o:["Brightens highlights","Turns black into dark grey","Adds saturation"],a:1,w:"The black point rises, so nothing in the photo is pure black. A fade."},{q:"Rolled-off highlights means",o:["Highlights clip to white","Bright areas compress gently instead of clipping","Highlights are darker everywhere"],a:1,w:"A soft shoulder at the top of the curve, the way film responds."},{q:"A violent S curve usually",o:["Looks like film","Crushes blacks and blows whites","Reduces contrast"],a:1,w:"Keep the S gentle. Film contrast is in the midtones, with soft ends."}],
+task:"Edit three photos with the curve only. Find a fade you like and write down the numbers so you can repeat it."},
+{id:"i6",t:"HSL: targeted colour",min:8,lab:"edit",panels:["hsl"],labPreset:"hsl",idea:"HSL changes one colour at a time. Adjust luminance before saturation, because darkening a colour is calmer than desaturating it.",
+body:"<p>Eight bands: red, orange, yellow, green, aqua, blue, purple, magenta. For each you can shift <b>hue</b>, change <b>saturation</b>, and change <b>luminance</b>.</p><h3>Moves that come up constantly</h3><ul><li>Greens too neon: green saturation down, luminance down, hue slightly toward yellow.</li><li>Sky too cyan: aqua hue toward blue, blue saturation down a touch.</li><li>Skin too red: orange hue toward yellow by a few points, red saturation down.</li><li>Skin glow: orange luminance up a little. Never orange saturation up.</li></ul><p>In the lab, pick the orange swatch and move luminance up. Then pick green and pull saturation down. Watch the face and the foliage separately.</p>",
+quiz:[{q:"Skin looks dull. Better move?",o:["Orange saturation up","Orange luminance up","Red hue toward magenta"],a:1,w:"Luminance brightens skin without making it look fake."},{q:"Foliage looks radioactive. First move?",o:["Green luminance down and saturation down","Global saturation up","Blue hue shift"],a:0,w:"Target the band. Darker, calmer greens read as natural."},{q:"Why adjust luminance before saturation?",o:["It is faster","Darkening a colour tames it without greying it","It affects all colours"],a:1,w:"Luminance keeps colour alive while reducing how much it shouts."}],
+task:"Take one photo with a face and plants. Fix the greens, then lift skin with luminance only. Compare with a global saturation boost and see which looks real."},
+{id:"i7",t:"Local adjustments and masks",min:7,idea:"Global sliders change everything. Masks change a region. Dodge and burn, lightening and darkening by hand, is how a photo gets direction.",
+body:"<h3>The masks you will use</h3><ul><li><b>Subject or People.</b> One click selects the person. Lift exposure a touch, add a little clarity to eyes only, never to skin.</li><li><b>Sky.</b> Darken, cool, bring back detail.</li><li><b>Radial.</b> A soft oval around the face, slightly brighter inside, slightly darker outside. The viewer's eye goes to the bright part.</li><li><b>Linear gradient.</b> Darken a bright corner or a sky from the top.</li><li><b>Brush.</b> Paint a small lift on eyes, a small darkening on a distracting patch.</li></ul><h3>Dodge and burn</h3><p>Darkroom printers lightened (dodged) and darkened (burned) by hand. The rule is the same now: lighten what matters, darken what does not, and keep every move so small that nobody sees it.</p>",
+quiz:[{q:"Clarity on a face should go",o:["On the whole face","On the eyes only","Nowhere, ever"],a:1,w:"Clarity on skin shows every pore. Eyes can take a little."},{q:"The eye goes to",o:["The darkest area","The brightest area","The centre"],a:1,w:"Brightness carries visual weight. Dodge the subject, burn the rest."},{q:"A bright distracting corner. Best tool?",o:["Global exposure down","A linear gradient or brush to darken that corner","Crop everything"],a:1,w:"Local tools fix local problems."}],
+task:"On three portraits, add a radial mask around the face with +0.3 exposure inside and -0.3 outside. Compare before and after at arm's length."},
+{id:"i8",t:"Presets and consistency",min:6,lab:"edit",panels:["basic","curve","grade"],labPreset:"gentle",idea:"A preset is a saved starting point. It makes a set of photos feel like one set, and it saves the decisions you keep making.",
+body:"<p>Build one from a photo you have already edited well. Save the curve, the grading and the HSL moves, and leave exposure and white balance out. Those two change with every photo, so they are set by hand after applying the preset.</p><h3>Why consistency matters</h3><p>A series on a wall, a photo book, an album from a trip. Same warmth, same fade, same grain across every frame makes them read as a body of work. Different looks on each frame makes them read as random.</p><p>The lab opens with a gentle film look applied. Use it as a base, then set exposure for the photo. That is the workflow: preset, then correct.</p>",
+quiz:[{q:"What should a preset not include?",o:["Tone curve","Exposure and white balance","Grain"],a:1,w:"Those change per photo. Set them after applying the preset."},{q:"Order of use?",o:["Correct, then preset","Preset, then correct exposure and WB","Preset only"],a:1,w:"Apply the look, then tune exposure and white balance for the frame."},{q:"Why one look per series?",o:["It is faster","Frames read as one body of work","Lightroom requires it"],a:1,w:"Consistency is what makes a set of pictures feel intentional."}],
+task:"Edit one photo you love. Save it as a preset without exposure and WB. Apply it to ten more from the same day and tune each."},
+{id:"i9",t:"Sharpening, noise and export",min:6,idea:"Sharpen a little with masking so skin stays smooth. Reduce noise only where it shows. Export at the size the use needs.",
+body:"<h3>Sharpening</h3><p>Amount 40 to 60, radius 1, and raise Masking (hold Alt or Option to see it) until only edges are white. Faces stay soft, eyes and hair get crisp.</p><h3>Noise</h3><p>Luminance noise reduction 10 to 25 on high ISO shots. More than that smears detail. Colour noise reduction can stay at default. AI denoise in Lightroom works well above ISO 3200, use it before other edits.</p><h3>Export</h3><table><tr><th>Use</th><th>Setting</th></tr><tr><td>Phone and sharing</td><td>JPEG, long edge 2048, quality 80, sRGB</td></tr><tr><td>Print</td><td>JPEG or TIFF, full size, quality 100, sRGB unless the lab asks for something else</td></tr><tr><td>Archive</td><td>Keep the RAW. Back up twice.</td></tr></table>",
+quiz:[{q:"Masking in the sharpening panel",o:["Limits sharpening to edges","Removes noise","Blurs the background"],a:0,w:"High masking keeps smooth areas like skin unsharpened."},{q:"Colour space for a print lab, unless told otherwise?",o:["ProPhoto","sRGB","CMYK"],a:1,w:"sRGB is what almost every consumer lab expects."},{q:"Luminance noise reduction at 80 will",o:["Look crisp","Smear fine detail","Add grain"],a:1,w:"Heavy noise reduction erases texture. Keep it moderate."}],
+task:"Export one photo three ways: for sharing, for a 10x8 print, and full size. Order a 10x8 and look at it under good light."},
+{id:"i10",t:"Photographing people you love",min:7,idea:"Comfort beats posing. Short sessions, good light, and a photographer the subject trusts. The technical part is the easy part.",
+body:"<h3>Pregnancy</h3><ul><li>Side light across the body shows the curve. Front light flattens it.</li><li>A series beats a shoot: same window, same time, every two weeks.</li><li>Golden hour backlight makes a rim on hair and belly. A silhouette against the sky is value contrast at its purest.</li><li>Ask first. A relaxed yes next week beats a tense photo today.</li></ul><h3>Newborn</h3><div class='safety'><span class='k'>Safety first, always</span><ul><li>Never leave a newborn unsupported on a raised surface, not for one frame.</li><li>Do not copy studio poses. The famous ones are composites with a spotter.</li><li>Avoid any position that pushes the chin to the chest.</li><li>Warm room, short sessions, stop when the baby is unsettled.</li></ul></div><ul><li>Deep sleep in the first two weeks makes close, calm frames easy.</li><li>Window light from the side, ceiling lights off, no flash.</li><li>Hands, feet, eyelashes, the curl of an ear, the room and its mess.</li></ul>",
+quiz:[{q:"Which light shows the shape of a bump?",o:["Front","Side","Overhead"],a:1,w:"Side light creates the shadow that reads as a curve."},{q:"A newborn on a bed with you two metres away taking a photo is",o:["Fine","Unsafe","Fine if asleep"],a:1,w:"Never leave a newborn unsupported on a raised surface. Someone's hand stays within reach."},{q:"Best timing for calm newborn photos?",o:["First two weeks","Three months","Any time"],a:0,w:"Newborns sleep deeply early on. Later they wake more and curl less."}],
+task:"Plan a bump series: window, time of day, framing, look. Shoot the first frame this week."}
+]},
+{id:"a",name:"Advanced",sub:"Colour",lessons:[
+{id:"a1",t:"The colour wheel and harmonies",min:8,lab:"wheel",idea:"Hue, saturation and value describe any colour. Harmonies are the pairings the eye finds calm or lively. Most colour problems are value problems in disguise.",
+body:"<ul><li><b>Complementary.</b> Opposites. Loud. Let one dominate, the other accent.</li><li><b>Analogous.</b> Neighbours. Calm. Needs value contrast or it goes flat.</li><li><b>Split complementary.</b> A hue plus the neighbours of its opposite. Lively with less tension.</li><li><b>Monochrome.</b> One hue in many values. Restful. Black and white is the extreme case.</li></ul><p>Turn the wheel in the lab and watch the palette. Then look at a photo you like and name its harmony. Most strong colour photographs use two hue families, not six.</p>",
+quiz:[{q:"Orange skin against a blue lagoon is",o:["Analogous","Complementary","Monochrome"],a:1,w:"Orange and blue sit opposite each other. It is the classic warm-cool pairing."},{q:"An analogous scene feels flat. Fix?",o:["Add a third hue","Add value contrast, light against dark","Add saturation"],a:1,w:"Analogous palettes rely on brightness differences for structure."},{q:"How many hue families do most strong colour photos use?",o:["One or two","Four","As many as possible"],a:0,w:"Restraint in hue is what reads as intentional."}],
+task:"A week of photos with only two hue families each, excluded by framing, not editing."},
+{id:"a2",t:"Itten's contrasts in photographs",min:7,idea:"Johannes Itten named seven colour contrasts. Five of them are tools you can use on any shoot.",
+body:"<ul><li><b>Warm against cool.</b> The most useful. A warm lamp inside against blue dusk outside. Skin against sea. Cinema's orange and teal is this contrast built around skin.</li><li><b>Complementary.</b> Opposites on the wheel.</li><li><b>Saturation.</b> One vivid thing in a muted scene. A red jacket on a grey beach.</li><li><b>Value.</b> Light against dark. Works in black and white, which is why monochrome is a good teacher.</li><li><b>Extension.</b> How much of each colour there is. A small patch of red balances a large area of green.</li></ul><p>Simultaneous contrast is the one to watch for: a neutral grey next to a strong colour looks tinted with its opposite. Skin next to a green wall looks magenta.</p>",
+quiz:[{q:"A red umbrella on a grey beach uses",o:["Value contrast","Saturation contrast","Simultaneous contrast"],a:1,w:"One saturated element in a muted field."},{q:"Skin looks magenta next to a green wall. This is",o:["A white balance error","Simultaneous contrast","Lens flare"],a:1,w:"The eye tints neutrals with the opposite of a strong neighbouring colour."},{q:"Orange and teal grading is an example of",o:["Monochrome","Warm against cool","Extension"],a:1,w:"It separates warm skin from cool everything else."}],
+task:"Find one example of each of the five contrasts in your own photos or on a walk. Photograph each."},
+{id:"a3",t:"Skin tones",min:8,lab:"edit",panels:["wb","hsl"],labPreset:"skin",idea:"Skin lives in a narrow band of orange to red-orange hues and varies mainly in value and saturation. It is the anchor of every colour decision.",
+body:"<p>If skin drifts green, magenta or yellow the whole photo feels wrong, however nice the rest looks. Film stocks like Portra are loved because they hold skin in that band while shifting everything else warm.</p><h3>Checks</h3><ul><li>White balance first. Skin should look like skin before any grading.</li><li>In HSL, orange is skin. Luminance up a little for glow. Saturation never up.</li><li>Red controls blush and lips. A few points down calms a red face.</li><li>Yellow affects pale skin and blonde hair. Slight hue toward orange warms it.</li></ul><p>The lab opens with skin pushed green by a bad white balance. Fix tint first, then temperature, then lift orange luminance.</p>",
+quiz:[{q:"Skin looks green. First slider?",o:["Tint toward magenta","Saturation","Orange hue"],a:0,w:"Green casts are a tint problem. Fix it before any HSL move."},{q:"Which HSL band is most of skin?",o:["Red","Orange","Yellow"],a:1,w:"Orange covers most skin tones. Red is blush and lips."},{q:"To make skin glow",o:["Orange saturation up","Orange luminance up","Global vibrance up"],a:1,w:"Luminance brightens without turning skin orange."}],
+task:"Edit three portraits of different people. Fix skin only. Compare each to the real person in the same light."},
+{id:"a4",t:"Colour grading wheels",min:9,lab:"edit",panels:["grade"],labPreset:"neutral",idea:"Grading tints the shadows, midtones and highlights separately. Warm shadows with cool or neutral highlights is the most common film-like grade.",
+body:"<p>Split toning is the older name. The wheels do the same job with more control: a hue and a saturation for each of the three ranges, plus blending and balance.</p><h3>Grades that work</h3><ul><li><b>Gentle film.</b> Shadows amber at 10 to 15 saturation. Highlights barely cool, 3 to 6. Midtones untouched.</li><li><b>Cinema.</b> Shadows teal, highlights warm. Skin stays warm, everything else cools.</li><li><b>Golden hour push.</b> Highlights warm, shadows neutral. Everything glows.</li></ul><h3>The mistake</h3><p>Visible colour in pure blacks and pure whites. Those should stay neutral. Keep saturation low, and set the balance so the tint lives in the quarter tones, not the extremes.</p>",
+quiz:[{q:"The most common film-like grade?",o:["Warm shadows, neutral or cool highlights","Cool shadows, cool highlights","Warm everything"],a:0,w:"Warm shadows lift the mood without turning skin orange in the highlights."},{q:"Pure blacks in a grade should be",o:["Teal","Amber","Neutral"],a:2,w:"Tinted blacks and whites are the first sign of a heavy hand."},{q:"Shadows teal and highlights warm gives",o:["Vintage","Cinematic orange and teal","Black and white"],a:1,w:"Skin in the highlights stays warm, the rest cools."}],
+task:"Grade the same photo three ways: gentle film, cinema, golden push. Print the one you like least and look at it for a week. Taste changes."},
+{id:"a5",t:"The film look, built from parts",min:9,lab:"edit",panels:["curve","grade","fx"],labPreset:"film",idea:"Film look is five ingredients: lifted blacks, rolled highlights, a warm bias, grain in the midtones, and restrained saturation. Halation is optional.",
+body:"<ol><li><b>Curve.</b> Black point up to about 10 percent, white point down to about 90, gentle S.</li><li><b>Grade.</b> Shadows warm, highlights neutral or faintly cool.</li><li><b>Colour.</b> Saturation slightly down, vibrance slightly up, so skin stays alive and backgrounds calm.</li><li><b>Grain.</b> 15 to 30, size medium, roughness medium. Real grain is strongest in midtones.</li><li><b>Halation.</b> A soft red-orange glow around bright lights, the CineStill signature. Subtle or not at all.</li></ol><p>The lab opens with the film preset. Switch to Before and back until you can name each ingredient by eye. Then build it from zero without looking.</p>",
+quiz:[{q:"Which ingredient does the most for a film feel?",o:["Grain","The lifted, rolled curve","Halation"],a:1,w:"The curve shape is the biggest single difference between digital and film."},{q:"Real film grain is strongest in",o:["Highlights","Midtones","Shadows"],a:1,w:"Grain emulation that is even across the image looks like noise."},{q:"Halation is",o:["A warm glow around bright lights","A blue cast","Lens distortion"],a:0,w:"Light bouncing off the film base, red and orange, around bright sources."}],
+task:"Build the film look from zero on three photos without a preset. Save the third as your first personal preset."},
+{id:"a6",t:"Black and white",min:7,lab:"edit",panels:["bw"],labPreset:"bw",idea:"Black and white is value only. The channel mixer decides how each colour becomes a grey, which is where the drama lives.",
+body:"<p>Removing colour does not remove colour information. Lightroom's B&W mix lets you choose how bright each original colour becomes.</p><h3>Classic moves</h3><ul><li>Red and orange up: skin brightens and glows, lips lighten.</li><li>Blue down: skies darken, drama.</li><li>Green down: foliage separates from skin.</li><li>Yellow up: warm highlights lift.</li></ul><p>In the lab, switch to B&W and pull the blue channel down. Watch the sky and the blue object. Then push red up and watch the face.</p><h3>When to go mono</h3><p>When colour adds nothing. A cluttered nursery, mixed light at night, or a moment where the expression is everything.</p>",
+quiz:[{q:"To darken a sky in black and white",o:["Blue channel down","Red channel down","Contrast up"],a:0,w:"The blue channel decides how bright blue becomes once grey."},{q:"To brighten skin in mono",o:["Red and orange up","Blue up","Green up"],a:0,w:"Skin is red and orange. Raising those lightens it."},{q:"A good reason to choose black and white",o:["Every photo looks better","Colour adds nothing and clutters","It hides bad focus"],a:1,w:"Mono is a choice about what the photo is about."}],
+task:"Convert five photos. For each, decide if colour was adding or subtracting. Keep the mono version only where it subtracted."},
+{id:"a7",t:"Colour management and print",min:6,idea:"Screens glow and prints reflect. Calibrate what you can, print small first, and judge under the light the print will live in.",
+body:"<ul><li><b>Screen brightness.</b> Edit at about half brightness. A bright screen makes you print too dark.</li><li><b>Soft proofing.</b> Lightroom can simulate paper. Turn it on before a big print.</li><li><b>Colour space.</b> sRGB for labs and the web unless told otherwise.</li><li><b>Resolution.</b> A 24MP file prints to about 20 by 13 inches at 300 ppi. Larger is fine from a sharp frame.</li><li><b>Paper.</b> Matte flattens contrast and suits soft portraits. Lustre or gloss keeps blacks deep.</li></ul><p>Order a 10 by 8 of a photo you think is finished. Look at it on a wall under room light for a week. You will learn more from that print than from a month of screen edits.</p>",
+quiz:[{q:"Prints come back too dark. Likely cause?",o:["Lab error","Screen too bright while editing","Wrong paper"],a:1,w:"A bright screen hides underexposure. Edit at moderate brightness."},{q:"Matte paper",o:["Deepens blacks","Flattens contrast","Adds saturation"],a:1,w:"Matte scatters light, so blacks look softer."},{q:"How big can a sharp 24MP file print well?",o:["About 10 by 8 at most","About 20 by 13 at 300 ppi, and larger with care","Any size, unlimited"],a:1,w:"Resolution gives a comfortable size, and viewing distance allows bigger."}],
+task:"Order one 10x8 print this week. Hang it where you pass it daily."},
+{id:"a8",t:"Exposing for the edit",min:7,lab:"edit",panels:["basic"],labPreset:"under",idea:"Shadows can be lifted. Blown highlights cannot be recovered. Protect the highlights and lift the rest later.",
+body:"<p>Digital sensors keep more usable detail in the shadows than in the highlights. When the scene is too wide for the sensor, decide what matters and protect it.</p><ul><li>Sunset behind a person: expose for the sky, lift the face a little in the edit, or make a silhouette.</li><li>Bright window indoors: expose for the window, lift the room, accept a little noise.</li><li>Pale dress in sun: highlights down in camera, a third of a stop under.</li></ul><h3>Expose to the right</h3><p>In calm light, a slightly bright exposure that does not clip gives the cleanest files. Pull it down in the edit. In high contrast, do the opposite: protect the top.</p><p>The lab photo is underexposed with a safe sky. Lift Exposure and Shadows and watch how much comes back.</p>",
+quiz:[{q:"Which is unrecoverable?",o:["Deep shadows","Blown highlights","High ISO"],a:1,w:"Clipped white has no data. Shadows usually do."},{q:"Person against a sunset. Safest exposure?",o:["For the face","For the sky, lift the face later","Middle of both"],a:1,w:"Keep the sky, then lift the face a little, or embrace the silhouette."},{q:"Expose to the right means",o:["Slightly bright without clipping, in calm light","Always overexpose","Always underexpose"],a:0,w:"A brighter exposure has cleaner shadows, as long as nothing clips."}],
+task:"Shoot a backlit scene three ways and edit each. Decide which approach you would use for the real maternity shoot."},
+{id:"a9",t:"Mixed light and night",min:6,lab:"edit",panels:["wb","hsl"],labPreset:"mixed",idea:"Two light colours in one frame cannot both be neutral. Pick the one on the face, or turn one off.",
+body:"<p>A warm lamp and a blue window at dusk is the classic case. Set white balance for the lamp and the window goes deep blue, which can be beautiful. Set it for the window and the lamp goes orange, which can also be beautiful. Set it in between and everything is slightly wrong.</p><h3>Night</h3><ul><li>Raise ISO before you drop the shutter below 1/60 for people.</li><li>Find one light source and put the person in it.</li><li>Let blacks be black. Lifting night shadows reveals noise and kills mood.</li><li>Street lights are green or orange. Tint fixes green. Embrace orange.</li></ul><p>The lab photo has warm lamp light on the face and blue window light behind. Set WB for the face, then calm the blue with HSL if it fights.</p>",
+quiz:[{q:"Lamp on the face, blue window behind. White balance for",o:["The window","The face","Halfway"],a:1,w:"The face is the subject. The window becomes a cool accent."},{q:"At night, before dropping below 1/60 for people, you should",o:["Raise ISO","Open the aperture then raise ISO","Use flash"],a:1,w:"Open up first, then let ISO rise. Keep the shutter safe for people."},{q:"Lifting night shadows hard usually",o:["Looks cinematic","Reveals noise and flattens the mood","Fixes white balance"],a:1,w:"Night is allowed to be dark."}],
+task:"Shoot one room at dusk with a lamp on and the curtains open. Edit it twice, once for each light. Keep both."},
+{id:"a10",t:"Matching a series",min:7,lab:"edit",panels:["basic","wb"],labPreset:"gentle",idea:"A series reads as one body of work when warmth, contrast and fade match across frames. Match by eye, then by the histogram.",
+body:"<ol><li>Apply the same preset to every frame.</li><li>Set white balance so skin matches across frames. Different light needs different numbers for the same result.</li><li>Match exposure so skin sits at the same brightness. Compare histograms, not just screens.</li><li>Check blacks and whites. Same fade on each.</li><li>View as a grid. Anything that jumps out gets another pass.</li></ol><p>Lightroom's Sync and Match Total Exposures help, but the eye does the last ten percent.</p>",
+quiz:[{q:"Two frames from the same series have different warmth. Fix with",o:["The same WB number on both","Different WB numbers until skin matches","A new preset"],a:1,w:"Same result, not same number. The light was different."},{q:"Best way to spot an odd frame?",o:["One at a time, full screen","As a grid of small thumbnails","By the file name"],a:1,w:"Thumbnails in a grid show tone and colour shifts instantly."},{q:"What stays identical across a series?",o:["Exposure value","Fade, grade and grain","Shutter speed"],a:1,w:"The look is shared. Exposure and WB are tuned per frame."}],
+task:"Take ten photos from one afternoon and make them one series. Show the grid to someone and ask if any frame feels out."}
+]},
+{id:"m",name:"Masterclass",sub:"Voice",lessons:[
+{id:"m1",t:"Developing a style",min:8,idea:"Style is a set of constraints you keep. Pick a focal length, a light you love, a palette and a curve, and stay with them long enough to be recognisable.",
+body:"<h3>Where style comes from</h3><ul><li><b>References.</b> Collect fifty photos you love. Look for what they share, not what you like about each one.</li><li><b>Constraints.</b> One lens for a year. One look for a series. Two hue families. Limits teach faster than freedom.</li><li><b>Subject.</b> Photographing the same people in the same home for years is a style on its own.</li></ul><h3>How to test it</h3><p>Lay out twelve of your photos. Could a stranger tell they are by one person? If not, which three do not belong, and why?</p>",
+quiz:[{q:"Style mostly comes from",o:["Expensive gear","Constraints kept over time","Presets bought online"],a:1,w:"Repetition of a few choices is what makes work recognisable."},{q:"Fifty reference photos are for",o:["Copying","Finding what they share","Decoration"],a:1,w:"The common thread across your references is your taste, made visible."},{q:"A good style test",o:["Likes on social media","Whether twelve frames read as one author","Camera settings match"],a:1,w:"Coherence across a set is the signature."}],
+task:"Collect fifty reference photos. Write three sentences on what they share. Those sentences are your style brief."},
+{id:"m2",t:"The Ross look, rebuilt",min:10,lab:"edit",panels:["wb","curve","grade","fx"],labPreset:"ross",idea:"Ross and His JPEGs builds film-referenced looks inside the camera: warm white balance, deep soft shadows, rolled highlights, deliberate grain. Here it is as theory, buildable anywhere.",
+body:"<p>Ross is a photographer from Northern Ireland who shoots Lumix, used to shoot Fujifilm, and still shoots 35mm film. His approach is to decide the look first, load it into the camera as a LUT or recipe, and spend the saved editing time taking more pictures.</p><h3>What his looks share</h3><ul><li>Film stocks as the reference: Kodak Portra and Gold, Fujifilm, CineStill, Ilford.</li><li>Auto white balance pushed warm: red up, blue down. The glow comes from this, not saturation.</li><li>Grain on purpose, often large.</li><li>Tone that fades at both ends. In his words for one look, deep deep shadows but soft soft highlights.</li><li>Saturation that varies by look, from punchy to muted.</li></ul><h3>Rebuild it</h3><p>The lab opens with the look applied. Warmth about +15, curve lift 8 and roll 20 with a little S, shadows amber at 12, highlights neutral, grain 25. Toggle Before and name each part. Then clear it and rebuild from memory.</p><p>Ross has not published a theory of his colour. This is a reading of his recipes, a map of his taste rather than a quote.</p>",
+quiz:[{q:"Where does the glow in his looks come from?",o:["High saturation","A warm white balance shift","Sharpening"],a:1,w:"Red up, blue down in white balance warms everything evenly."},{q:"Deep shadows but soft highlights describes",o:["A straight digital curve","A curve with a low black point and a rolled top","High contrast"],a:1,w:"Shadows stay rich while highlights compress gently."},{q:"His main reason for finishing in camera?",o:["Editing is impossible on Lumix","More time shooting, less editing","Better resolution"],a:1,w:"The time saved on editing goes into taking more photos."}],
+task:"Rebuild the Ross look from zero on three photos. Then adjust it until it is yours, and save that as a preset."},
+{id:"m3",t:"What the film stocks actually do",min:9,lab:"edit",panels:["wb","curve","grade","hsl"],labPreset:"portra",idea:"Portra holds skin and warms everything else. Kodachrome is deep reds and dense shadows. CineStill 800T is tungsten-balanced with red halation. Knowing the stock tells you the grade.",
+body:"<table><tr><th>Stock</th><th>Character</th><th>Rebuild</th></tr><tr><td>Portra 400</td><td>Warm, soft, skin-first, low contrast</td><td>Warm WB, lift blacks, highlights down, orange luminance up, saturation down a touch</td></tr><tr><td>Kodak Gold</td><td>Warmer, yellower, nostalgic</td><td>Warm WB, yellow saturation up slightly, gentle S</td></tr><tr><td>Kodachrome</td><td>Deep reds, dense blacks, cool blues</td><td>Neutral WB, strong S with blacks kept, red saturation up, blue slightly cool</td></tr><tr><td>Fuji Superia</td><td>Greens lean cyan, cooler skin</td><td>Slight green tint, aqua hue toward green, contrast moderate</td></tr><tr><td>CineStill 800T</td><td>Tungsten balanced, blue daylight, red halation</td><td>Cool WB in daylight, halation on, shadows teal</td></tr><tr><td>Ilford HP5</td><td>Classic mono, big grain, open shadows</td><td>B&W, red up slightly, grain 35, blacks lifted</td></tr></table><p>The lab opens on a Portra build. Switch presets to feel the differences, then try to reach Kodachrome from Portra by hand.</p>",
+quiz:[{q:"The stock known for kind skin and warmth",o:["Kodachrome","Portra","CineStill 800T"],a:1,w:"Portra was designed for portrait work."},{q:"Red halation around lights is the signature of",o:["Portra","HP5","CineStill"],a:2,w:"CineStill removed the anti-halation layer, so bright lights bloom red."},{q:"Kodachrome in a grade means",o:["Lifted blacks and low contrast","Dense blacks and strong reds","Green shadows"],a:1,w:"Kodachrome is a slide film: contrasty, saturated, deep."}],
+task:"Pick one stock. Research three real scans of it, then build it in the sandbox and on a real photo."},
+{id:"m4",t:"Light as the subject",min:7,idea:"Some photographers make the light itself the subject. Leiter shot through glass and rain. Kawauchi overexposes into luminous pale colour. Both are available to you at home.",
+body:"<h3>Saul Leiter</h3><p>Colour, layers, reflections, a muted palette with one warm note. Shoot through a window, a curtain gap, a wet pane. Let most of the frame be soft and let one colour sing.</p><h3>Rinko Kawauchi</h3><p>Light, air, small moments. Overexpose by a third to two thirds of a stop. Pale colour, high key, gentle. A baby's hand in window light is her kind of subject.</p><h3>Why this matters for family work</h3><p>Home has limited subjects and endless light. When the subject is the same every day, the light is what changes, and photographing the light keeps the work alive.</p>",
+quiz:[{q:"Leiter's method includes",o:["Harsh flash","Shooting through glass and reflections","Studio backdrops"],a:1,w:"Layers and reflections are his signature."},{q:"Kawauchi's exposures lean",o:["Dark and moody","Bright and pale","Neutral"],a:1,w:"High key, overexposed a little, luminous."},{q:"At home, what changes most day to day?",o:["The subject","The light","The lens"],a:1,w:"Same people, same rooms. The light is the variable to chase."}],
+task:"One week of photos where the light, not the person, is the subject. Through glass one day, high key the next."},
+{id:"m5",t:"Storytelling and sequencing",min:7,idea:"A set of photos tells a story through variety and order: wide to establish, medium for action, close for detail. The order on the wall or in the book is the edit that matters most.",
+body:"<h3>The three distances</h3><ul><li><b>Wide.</b> Where we are. The room, the beach, the hospital corridor.</li><li><b>Medium.</b> What is happening. A person doing a thing.</li><li><b>Close.</b> What it felt like. Hands, a face, a detail.</li></ul><h3>Sequencing</h3><p>Open wide, build with mediums, land on a close. Vary rhythm. Two closes in a row slow things down. A wide after a close resets. Repeat a motif, a colour or a shape, so frames talk to each other.</p><h3>Editing a set</h3><p>Start with fifty, cut to twenty, then ten. Each cut should hurt a little. If it does not, you have not cut enough.</p>",
+quiz:[{q:"A ten-frame story should open",o:["Close","Wide","Medium"],a:1,w:"Establish the place first."},{q:"Two close-ups in a row",o:["Speed the story up","Slow it down","Have no effect"],a:1,w:"Rhythm comes from varying distance."},{q:"Cutting fifty to ten should feel",o:["Easy","A little painful","Impossible"],a:1,w:"If nothing hurts to lose, the remaining ten are not yet the best."}],
+task:"A day in your life together in ten frames. Sequence them. Ask a stranger to tell you the story back."},
+{id:"m6",t:"Critique: looking at your own work",min:6,idea:"Honest review is the fastest teacher. Use fixed questions, wait a day before judging, and ask one other person what they feel, not what they think.",
+body:"<h3>The five questions</h3><ol><li>Where does my eye land first, and is that the subject?</li><li>Where is the light from, and does it flatter?</li><li>Which hue families are present, and do they belong together?</li><li>Where are the blacks and whites, and are they where I want them?</li><li>What would I remove from the edges?</li></ol><h3>Rules</h3><ul><li>Review tomorrow, not tonight. Fresh eyes see more.</li><li>Keep three from every shoot. Delete nothing else yet, but star the three.</li><li>Ask your partner which one they feel most. Not why. The feeling is the data.</li></ul>",
+quiz:[{q:"When to review a shoot?",o:["Immediately","The next day","A month later"],a:1,w:"Distance helps you see the photo rather than the memory of taking it."},{q:"How many to keep per shoot, as a habit?",o:["All","Three","One"],a:1,w:"Three keepers forces choices without being cruel."},{q:"Best question for a partner?",o:["Is this good?","Which one do you feel most?","What settings did I use?"],a:1,w:"Feeling is honest. Judgement invites politeness."}],
+task:"Review your last three shoots with the five questions. Star three from each. Notice what the nine have in common."},
+{id:"m7",t:"Projects: a year of family",min:8,idea:"Long projects beat single shoots. Same frame, same light, repeated over months, becomes something you cannot make any other way.",
+body:"<h3>The bump series</h3><p>Every two weeks until birth. Same window, same time, same framing, same look. Print as a grid.</p><h3>The first fourteen days</h3><p>Camera in the hospital bag. Then daily photos of home life for two weeks. Quiet, safe, close. Black and white where colour clutters.</p><div class='safety'><span class='k'>Newborn safety</span><p>Never unsupported on a raised surface. No studio poses. Nothing that pushes the chin to the chest. Warm room, short sessions, a second adult nearby.</p></div><h3>Twelve months</h3><p>One portrait on the same day each month, same blanket or toy for scale. A whole year on one wall.</p><h3>Why it works</h3><p>Repetition makes change visible. Consistency does the storytelling, so each single frame can be simple.</p>",
+quiz:[{q:"What makes a series powerful?",o:["Variety in every frame","Consistency, so the change shows","High resolution"],a:1,w:"Hold everything constant except time."},{q:"Where should the camera be when the baby comes?",o:["At home","In the hospital bag","In the car"],a:1,w:"The first day is unrepeatable."},{q:"In a monthly portrait, the blanket or toy is for",o:["Decoration","Scale","Colour"],a:1,w:"A fixed object shows growth."}],
+task:"Start one of the three projects this week. Put the recurring dates in your calendar now."},
+{id:"m8",t:"Printing the wall",min:6,idea:"A wall print is the real deliverable. Choose the frame for the room, the size for the viewing distance, and the paper for the mood.",
+body:"<ul><li><b>Viewing distance.</b> A print is seen from about one and a half times its diagonal. A 24 inch print is fine from a 24MP file at normal room distance.</li><li><b>Series on a wall.</b> Same size, same frame, same spacing. Let the photos vary, not the presentation.</li><li><b>Paper.</b> Matte for soft, quiet portraits. Lustre for colour and depth. Avoid high gloss under windows.</li><li><b>Edit for print.</b> Slightly brighter than the screen version, shadows lifted a touch, sharpen for output.</li><li><b>Test small.</b> A 6 by 4 of the final edit before ordering the big one.</li></ul>",
+quiz:[{q:"A series on one wall should vary in",o:["Frame size","Spacing","The photos only"],a:2,w:"Keep presentation constant so the pictures carry the variety."},{q:"Before a large print",o:["Order it straight away","Test with a small print","Reduce resolution"],a:1,w:"Small test prints catch colour and brightness surprises cheaply."},{q:"Edit for print tends to be",o:["Darker than screen","Slightly brighter than screen","Identical"],a:1,w:"Paper reflects, screens glow. Prints need a little more light."}],
+task:"Choose four photos for one wall. Order them at the same size, same paper. Hang them in a row."},
+{id:"m9",t:"Lightroom power moves",min:7,idea:"A few tools separate careful editors from quick ones: versions, range masks, the calibration panel, and the point curve.",
+body:"<ul><li><b>Versions.</b> Save a colour and a mono version of the same photo without duplicating it.</li><li><b>Luminance and colour range masks.</b> Limit any mask to a brightness or a colour. Darken only the bright sky inside a gradient. Warm only the skin inside a subject mask.</li><li><b>Calibration panel.</b> Changes the primaries underneath everything. Blue primary saturation up is a hidden source of rich colour. Small moves.</li><li><b>Point curve per channel.</b> The red, green and blue curves are where split tones and film casts can be built precisely.</li><li><b>Profiles.</b> Camera matching profiles and Adobe profiles change the starting point before any slider.</li></ul>",
+quiz:[{q:"To warm only skin inside a subject mask",o:["Global temperature","A colour range mask on the subject mask","HSL red"],a:1,w:"Range masks refine a mask by colour or brightness."},{q:"The calibration panel adjusts",o:["Export size","The underlying primaries","Metadata"],a:1,w:"It shifts how the camera's colours are interpreted at the base."},{q:"A colour and a mono edit of one photo should be",o:["Two copies","Two versions","Two catalogs"],a:1,w:"Versions keep one file with multiple edits."}],
+task:"Take one edit and make a mono version. Then add a colour range mask to warm skin only. Compare the three."},
+{id:"m10",t:"The practice plan",min:6,idea:"Skill comes from spaced practice, retrieval, feedback and review. Two hours a week, every week, beats a weekend binge.",
+body:"<h3>Weekly rhythm</h3><table><tr><th>When</th><th>What</th><th>Time</th></tr><tr><td>Sunday</td><td>One lesson here, with its lab</td><td>20 min</td></tr><tr><td>Two days</td><td>Shoot the task, 30 to 50 frames each</td><td>2 x 30 min</td></tr><tr><td>Thursday</td><td>Review with the five questions, star three</td><td>15 min</td></tr><tr><td>Any day</td><td>Clear the Review tab</td><td>5 min</td></tr><tr><td>Monthly</td><td>Print one photo</td><td>10 min</td></tr></table><h3>Spacing</h3><p>Missed quiz questions come back after a day, then a week. Answer them from memory before checking. That retrieval is where the learning happens.</p><h3>Done is a feeling</h3><p>You are done with this app when you can look at any photo and say why it works, and can reach a look you imagine without a preset.</p>",
+quiz:[{q:"The most reliable learning techniques are",o:["Highlighting and rereading","Spaced practice and self-testing","Watching more videos"],a:1,w:"Research rates practice testing and distributed practice as the highest utility."},{q:"Two hours a week, every week, versus a weekend binge",o:["Binge wins","Weekly wins","Same"],a:1,w:"Spacing beats cramming for anything you want to keep."},{q:"How should you answer a Review question?",o:["Check the lesson first","From memory, then check","Skip if unsure"],a:1,w:"Effortful recall is the point. Checking first removes the effort."}],
+task:"Put the weekly rhythm in your calendar. Then go back to the first lesson you found hardest and redo its lab."}
+]}
+];
+var ALL=[]; LEVELS.forEach(function(L){ L.lessons.forEach(function(l){ l.level=L; ALL.push(l); }); });
+function lessonById(id){ for(var i=0;i<ALL.length;i++) if(ALL[i].id===id) return ALL[i]; return null; }
+
+/* ===================== ROUTER ===================== */
+var VIEWS=["home","lesson","lab","review","progress"];
+function route(){
+  var h=(location.hash||"#home").slice(1);
+  var view=h.indexOf("l-")===0?"lesson":VIEWS.indexOf(h)>=0?h:"home";
+  VIEWS.forEach(function(v){ $("#v-"+v).classList.toggle("on",v===view); });
+  $$(".tabs a").forEach(function(a){ a.classList.toggle("on",a.dataset.tab===view||(view==="lesson"&&a.dataset.tab==="home")); });
+  if(view==="home") renderHome();
+  else if(view==="lesson") renderLesson(h.slice(2));
+  else if(view==="lab") renderSandbox();
+  else if(view==="review") renderReview();
+  else renderProgress();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+
+/* ===================== HOME ===================== */
+function nextLesson(){ for(var i=0;i<ALL.length;i++) if(!S.done[ALL[i].id]) return ALL[i]; return null; }
+var THUMBS={};
+function thumb(preset,target){
+  if(!THUMBS[preset]){ var off=document.createElement("canvas"); off.width=480; off.height=360; var oc=off.getContext("2d"), out=oc.createImageData(480,360), st=defState(); applyPreset(st,preset); renderEdit(st,out,null,false); oc.putImageData(out,0,0); THUMBS[preset]=off; }
+  target.getContext("2d").drawImage(THUMBS[preset],0,0,target.width,target.height);
+}
+var LEVEL_LOOK={b:"neutral",i:"gentle",a:"portra",m:"hp5"};
+function renderHome(){
+  var nx=nextLesson(), doneN=Object.keys(S.done).length;
+  var h='<div class="hero"><canvas width="960" height="720" aria-hidden="true" data-thumb="ross"></canvas>'+(nx?'<a class="cta" href="#l-'+nx.id+'">'+(doneN?'Continue':'Start')+' · '+nx.min+' min</a>':'')+'<div class="over"><span class="k">'+(nx?(doneN?'Up next · '+esc(nx.level.name):'Start here · '+esc(nx.level.name)):'Course complete')+'</span><h1>'+(nx?esc(nx.t):'Every lesson done')+'</h1><p>'+(nx?esc(nx.idea):'Keep clearing Review and keep shooting.')+'</p></div></div>';
+  h+='<p class="intro">'+ALL.length+' short lessons from first photo to a personal style. One idea each, a lab to feel it, a quiz, and something to shoot this week.</p>';
+  LEVELS.forEach(function(L){
+    var d=L.lessons.filter(function(l){return S.done[l.id];}).length;
+    h+='<div class="level"><div class="lhead"><canvas width="144" height="108" aria-hidden="true" data-thumb="'+LEVEL_LOOK[L.id]+'"></canvas><div><h2>'+esc(L.name)+'</h2><div class="sub">'+esc(L.sub)+' · '+L.lessons.length+' lessons</div></div><div class="pct"><span>'+d+' / '+L.lessons.length+'</span><div class="pb"><i style="width:'+(d/L.lessons.length*100)+'%"></i></div></div></div><div class="row">';
+    L.lessons.forEach(function(l,i){
+      h+='<a class="lcard'+(S.done[l.id]?' done':'')+(l.lab?' lab-card':'')+(nx&&nx.id===l.id?' next':'')+'" href="#l-'+l.id+'"><span class="n">'+String(i+1).padStart(2,"0")+'<span class="st">'+(S.done[l.id]?'&#10003;':'')+'</span></span><b>'+esc(l.t)+'</b><small>'+l.min+' min · '+l.quiz.length+' q</small></a>';
+    });
+    h+='</div></div>';
+  });
+  $("#v-home").innerHTML=h;
+  $$("[data-thumb]").forEach(function(c){ try{ thumb(c.dataset.thumb,c); }catch(e){} });
+}
+
+/* ===================== LESSON ===================== */
+function renderLesson(id){
+  var l=lessonById(id); if(!l){ location.hash="#home"; return; }
+  var idx=ALL.indexOf(l), prev=ALL[idx-1], next=ALL[idx+1];
+  var h='<div class="lesson"><div class="crumb"><a href="#home">Path</a><span>'+esc(l.level.name)+'</span><span>Lesson '+(l.level.lessons.indexOf(l)+1)+' of '+l.level.lessons.length+'</span><span>'+l.min+' min</span></div><h1>'+esc(l.t)+'</h1>';
+  h+='<div class="idea"><span class="k">The one idea</span>'+esc(l.idea)+'</div><div class="body">'+l.body+'</div>';
+  if(l.lab) h+='<div id="labmount"></div>';
+  h+='<div class="task"><span class="k">Shoot this week</span>'+esc(l.task)+'</div>';
+  h+='<div class="quiz" id="quiz"><h3>Check yourself</h3>'+l.quiz.map(function(q,qi){ return '<div class="q" data-q="'+qi+'"><p>'+(qi+1)+'. '+esc(q.q)+'</p><div class="opts">'+q.o.map(function(o,oi){ return '<button type="button" data-o="'+oi+'">'+esc(o)+'</button>'; }).join("")+'</div><div class="why">'+esc(q.w)+'</div></div>'; }).join("")+'<div class="qscore" id="qscore"></div></div>';
+  h+='<div class="lnav">'+(prev?'<a class="btn" href="#l-'+prev.id+'">&larr; '+esc(prev.t)+'</a>':'<span></span>')+'<button class="btn primary" id="markdone" type="button"'+(S.done[l.id]?'':' disabled')+'>'+(S.done[l.id]?'Completed':'Finish the quiz to complete')+'</button>'+(next?'<a class="btn" href="#l-'+next.id+'">'+esc(next.t)+' &rarr;</a>':'<span></span>')+'</div></div>';
+  $("#v-lesson").innerHTML=h;
+  if(l.lab) mountLab(l.lab,$("#labmount"),l);
+  /* quiz */
+  var answered={}, right=0;
+  $$("#quiz .q").forEach(function(qel){
+    var qi=+qel.dataset.q, q=l.quiz[qi];
+    $$("button",qel).forEach(function(b){
+      b.addEventListener("click",function(){
+        if(answered[qi]!==undefined) return;
+        var oi=+b.dataset.o; answered[qi]=oi;
+        $$("button",qel).forEach(function(x){ x.disabled=true; });
+        if(oi===q.a){ b.classList.add("right"); right++; delete S.missed[l.id+":"+qi]; }
+        else { b.classList.add("wrong"); $$("button",qel)[q.a].classList.add("right"); S.missed[l.id+":"+qi]={due:Date.now()+86400000,n:0}; }
+        $(".why",qel).classList.add("on");
+        var n=Object.keys(answered).length;
+        $("#qscore").textContent=right+" of "+n+" right";
+        if(n===l.quiz.length){
+          touchDay();
+          if(!S.quiz[l.id]||right>S.quiz[l.id]) S.quiz[l.id]=right;
+          if(right===l.quiz.length&&!S.seen["perfect:"+l.id]){ S.xp+=5; S.seen["perfect:"+l.id]=1; }
+          var mb=$("#markdone"); mb.disabled=false; if(!S.done[l.id]) mb.textContent="Mark lesson complete";
+          save();
+        }
+      });
+    });
+  });
+  $("#markdone").addEventListener("click",function(){
+    if(S.done[l.id]) return;
+    S.done[l.id]=today(); S.xp+=10; touchDay(); save();
+    this.textContent="Completed";
+    if(next) setTimeout(function(){ location.hash="#l-"+next.id; },500);
+  });
+}
+
+/* ===================== LABS ===================== */
+function mountLab(type,mount,l){
+  if(type==="exposure") labExposure(mount,l&&l.labPreset);
+  else if(type==="light") labLight(mount,l&&l.labPreset);
+  else if(type==="wheel") labWheel(mount);
+  else if(type==="edit") labEdit(mount,{panels:l&&l.panels,preset:l&&l.labPreset,compact:true});
+}
+
+/* --- exposure --- */
+function labExposure(mount,preset){
+  mount.innerHTML='<div class="lab"><span class="k">Lab · Exposure</span><div class="two"><div><canvas width="960" height="600" aria-label="Simulated scene responding to aperture, shutter and ISO"></canvas></div><div class="ctrl"><label>Scene<select data-k="scene"><option value="nursery">Window light room</option><option value="golden">Beach at golden hour</option><option value="noon">Midday sand and lagoon</option><option value="lamp">Lamp, evening</option></select></label><label>Aperture <b data-v="ap">f/2</b><input type="range" data-k="ap" min="0" max="6" step="1" value="0"></label><label>Shutter speed <b data-v="sh">1/125</b><input type="range" data-k="sh" min="0" max="8" step="1" value="3"></label><label>ISO <b data-v="iso">800</b><input type="range" data-k="iso" min="0" max="6" step="1" value="3"></label><div class="readout" aria-live="polite"></div><div class="chips"><button type="button" data-p="nursery,0,3,3">Sleeping newborn</button><button type="button" data-p="golden,0,6,0">Bump at sunset</button><button type="button" data-p="noon,4,6,0">Lagoon at noon</button><button type="button" data-p="lamp,0,2,6">Evening cuddle</button></div></div></div></div>';
+  var AP=[2,2.8,4,5.6,8,11,16],SH=[1/15,1/30,1/60,1/125,1/250,1/500,1/1000,1/2000,1/4000],SHL=["1/15","1/30","1/60","1/125","1/250","1/500","1/1000","1/2000","1/4000"],ISO=[125,200,400,800,1600,3200,6400];
+  var SC={nursery:{ev:6,sky:["#cfd6d2","#e9e3d8"],floor:"#c9b9a3",lights:false},golden:{ev:11,sky:["#f2b46b","#f6d9a8"],floor:"#d8b98a",lights:true},noon:{ev:15,sky:["#7cc6d6","#d8f1f2"],floor:"#f2ebdc",lights:false},lamp:{ev:3,sky:["#3a2a1f","#6b4a2f"],floor:"#4a3526",lights:true}};
+  var cv=$("canvas",mount),ctx=cv.getContext("2d"),g=function(k){return $('[data-k="'+k+'"]',mount);},v=function(k){return $('[data-v="'+k+'"]',mount);},ro=$(".readout",mount);
+  var seed=7; function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
+  function draw(){
+    var sc=SC[g("scene").value],N=AP[+g("ap").value],t=SH[+g("sh").value],iso=ISO[+g("iso").value];
+    v("ap").textContent="f/"+N; v("sh").textContent=SHL[+g("sh").value]; v("iso").textContent=iso;
+    var diff=sc.ev-(Math.log2(N*N/t)-Math.log2(iso/100)), W=cv.width,H=cv.height; seed=7;
+    var gr=ctx.createLinearGradient(0,0,0,H); gr.addColorStop(0,sc.sky[0]); gr.addColorStop(1,sc.sky[1]); ctx.globalAlpha=1; ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
+    var blur=Math.max(0,26/N-1.4),copies=blur<0.6?1:8;
+    for(var c=0;c<copies;c++){ var ox=copies===1?0:Math.cos(c/copies*6.283)*blur*2.2,oy=copies===1?0:Math.sin(c/copies*6.283)*blur*2.2; ctx.globalAlpha=1/copies*(copies===1?1:1.6); ctx.fillStyle="rgba(40,50,55,.35)"; ctx.fillRect(70+ox,90+oy,120,260); ctx.fillRect(760+ox,60+oy,110,300); ctx.fillStyle="rgba(255,255,255,.35)"; ctx.fillRect(80+ox,100+oy,100,110); ctx.fillStyle=sc.floor; ctx.fillRect(ox,420+oy,W,H-420); }
+    ctx.globalAlpha=1;
+    [[120,70],[260,140],[690,110],[820,200],[560,60],[900,90],[330,60],[640,220]].forEach(function(p){ var r=sc.lights?Math.max(3,46/N):Math.max(2,28/N); var rg=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],r); var col=sc.lights?"255,224,170":"255,255,255"; rg.addColorStop(0,"rgba("+col+","+(N<=4?.55:.85)+")"); rg.addColorStop(.85,"rgba("+col+","+(N<=4?.35:.4)+")"); rg.addColorStop(1,"rgba("+col+",0)"); ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(p[0],p[1],r,0,6.283); ctx.fill(); });
+    ctx.fillStyle="#d9a77f"; ctx.beginPath(); ctx.arc(470,250,70,0,6.283); ctx.fill(); ctx.fillStyle="#2d3c40"; ctx.beginPath(); ctx.moveTo(340,520); ctx.quadraticCurveTo(350,340,470,330); ctx.quadraticCurveTo(590,340,600,520); ctx.closePath(); ctx.fill(); ctx.fillStyle="#3b2a22"; ctx.beginPath(); ctx.arc(470,225,72,3.3,6.1); ctx.fill();
+    var len=Math.min(260,1500*t),steps=Math.max(1,Math.round(len/3)); for(var s=0;s<steps;s++){ ctx.globalAlpha=steps===1?1:Math.min(1,2.2/steps); ctx.fillStyle="#e2b48e"; ctx.beginPath(); ctx.arc(640+s*(len/steps),400,26,0,6.283); ctx.fill(); } ctx.globalAlpha=1;
+    if(diff<0){ ctx.fillStyle="rgba(0,0,0,"+Math.min(.96,1-Math.pow(2,diff))+")"; ctx.fillRect(0,0,W,H); } else if(diff>0){ ctx.fillStyle="rgba(255,255,255,"+Math.min(.95,1-Math.pow(2,-diff*0.9))+")"; ctx.fillRect(0,0,W,H); }
+    var amt=Math.log2(iso/125)/Math.log2(6400/125); if(amt>0.02){ var img=ctx.getImageData(0,0,W,H),d=img.data,a=amt*70; for(var i=0;i<d.length;i+=4){ var n=(rnd()-.5)*a; d[i]+=n; d[i+1]+=n; d[i+2]+=n; } ctx.putImageData(img,0,0); }
+    var vd,cls; if(Math.abs(diff)<=0.5){vd="Well exposed";cls="ok";} else if(diff<0){vd="Too dark by "+Math.abs(diff).toFixed(1)+" stops";cls="bad";} else {vd="Too bright by "+diff.toFixed(1)+" stops";cls="bad";}
+    ro.innerHTML='<span class="v '+cls+'">'+vd+'</span><span>'+(diff<-0.5?"Open the aperture, slow the shutter, or raise ISO.":diff>0.5?"Close the aperture, speed the shutter, lower ISO, or add an ND filter.":"Keep these settings for this light.")+'</span><span><b>Aperture:</b> '+(N<=2.8?"Background melts. Only the near eye sharp.":N<=5.6?"Background soft but readable. Two or three people.":"Most of the scene sharp.")+'</span><span><b>Shutter:</b> '+(t>=1/250?"Movement frozen.":t>=1/60?"Small movements may blur.":"Anything moving will blur.")+'</span><span><b>ISO:</b> '+(iso<=800?"Clean.":iso<=3200?"Fine grain, like film.":"Visible grain.")+'</span>';
+  }
+  ["scene","ap","sh","iso"].forEach(function(k){ g(k).addEventListener("input",draw); });
+  $$(".chips button",mount).forEach(function(b){ b.addEventListener("click",function(){ var p=b.dataset.p.split(","); g("scene").value=p[0]; g("ap").value=p[1]; g("sh").value=p[2]; g("iso").value=p[3]; draw(); }); });
+  if(preset==="motion"){ g("scene").value="noon"; g("ap").value=3; g("sh").value=1; g("iso").value=0; }
+  if(preset==="iso"){ g("scene").value="lamp"; g("ap").value=0; g("sh").value=3; g("iso").value=6; }
+  if(preset==="dof"){ g("scene").value="golden"; g("ap").value=0; g("sh").value=6; g("iso").value=0; }
+  draw();
+}
+
+/* --- light --- */
+function labLight(mount,preset){
+  mount.innerHTML='<div class="lab"><span class="k">Lab · Light direction</span><div class="two"><div><canvas width="720" height="540" aria-label="A head lit from an adjustable angle"></canvas></div><div class="ctrl"><label>Light angle from camera <b data-v="a">45°</b><input type="range" data-k="a" min="0" max="90" step="5" value="45"></label><label>Light height <b data-v="h">High</b><input type="range" data-k="h" min="0" max="2" step="1" value="2"></label><label>Light size, hard to soft <b data-v="s">Window</b><input type="range" data-k="s" min="0" max="2" step="1" value="1"></label><div class="readout" aria-live="polite"></div><div class="chips"><button type="button" data-l="0,2,1">Butterfly</button><button type="button" data-l="30,2,1">Loop</button><button type="button" data-l="50,2,0">Rembrandt</button><button type="button" data-l="90,1,0">Split</button></div></div></div></div>';
+  var cv=$("canvas",mount),ctx=cv.getContext("2d"),g=function(k){return $('[data-k="'+k+'"]',mount);},v=function(k){return $('[data-v="'+k+'"]',mount);},ro=$(".readout",mount);
+  var HN=["Eye level","Above","High"],SN=["Bare bulb","Window","Overcast"];
+  function draw(){
+    var a=+g("a").value,h=+g("h").value,s=+g("s").value; v("a").textContent=a+"°"; v("h").textContent=HN[h]; v("s").textContent=SN[s];
+    var W=cv.width,H=cv.height; ctx.fillStyle="#2a2f31"; ctx.fillRect(0,0,W,H);
+    var cx=W/2,cy=H*.52,R=150,th=a*Math.PI/180,lx=Math.sin(th),ly=-(0.25+0.3*h),lz=Math.cos(th),n=Math.sqrt(lx*lx+ly*ly+lz*lz); lx/=n;ly/=n;lz/=n;
+    var soft=[0.02,0.35,0.8][s],img=ctx.createImageData(W,H),d=img.data;
+    for(var y=0;y<H;y++)for(var x=0;x<W;x++){ var dx=(x-cx)/R,dy=(y-cy)/R,r2=dx*dx+dy*dy,i=(y*W+x)*4; if(r2>1)continue; var nz=Math.sqrt(1-r2),dot=dx*lx+dy*ly+nz*lz,lit=soft>0.5?(dot+soft)/(1+soft):Math.max(0,dot); lit=Math.pow(clamp(lit,0,1),1/(1+soft)); var amb=0.12+0.1*s,vv=amb+lit*(1-amb); d[i]=clamp(225*vv,0,255);d[i+1]=clamp(175*vv,0,255);d[i+2]=clamp(140*vv,0,255);d[i+3]=255; }
+    ctx.putImageData(img,0,0);
+    ctx.fillStyle="rgba(0,0,0,"+(0.35-0.1*s)+")"; var nx=cx-lx*40,ny=cy+22-ly*30; ctx.beginPath(); ctx.ellipse(nx,ny+24,16-4*s,26-6*s,0,0,6.283); ctx.fill();
+    ctx.fillStyle="rgba(245,230,215,.9)"; ctx.beginPath(); ctx.ellipse(cx,cy+10,14,22,0,0,6.283); ctx.fill();
+    ctx.fillStyle="rgba(40,30,25,.85)"; [[cx-50,cy-30],[cx+50,cy-30]].forEach(function(p){ ctx.beginPath(); ctx.ellipse(p[0],p[1],14,8,0,0,6.283); ctx.fill(); });
+    ctx.fillStyle="#f4d58d"; ctx.beginPath(); ctx.arc(cx+lx*260,cy+ly*220,8+6*s,0,6.283); ctx.fill();
+    var name=a<15?"Butterfly":a<40?"Loop":a<70?"Rembrandt":"Split";
+    var why={Butterfly:"Light in front and above. Symmetrical shadow under the nose.",Loop:"A small nose shadow loops to one side. Safe and flattering.",Rembrandt:"Nose shadow joins the cheek shadow, leaving a triangle of light on the far cheek.",Split:"Half the face in light, half in shadow."}[name];
+    ro.innerHTML='<span class="v">'+name+(h===0?" (flat, eye level)":"")+'</span><span>'+why+'</span><span>'+(s===0?"Hard light: crisp shadow edges.":s===1?"Window light: soft edges, clear direction.":"Overcast: almost no shadow, a little flat.")+'</span>';
+  }
+  ["a","h","s"].forEach(function(k){ g(k).addEventListener("input",draw); });
+  $$(".chips button",mount).forEach(function(b){ b.addEventListener("click",function(){ var p=b.dataset.l.split(","); g("a").value=p[0]; g("h").value=p[1]; g("s").value=p[2]; draw(); }); });
+  if(preset==="rembrandt"){ g("a").value=50; g("h").value=2; g("s").value=1; }
+  draw();
+}
+
+/* --- wheel --- */
+function labWheel(mount){
+  mount.innerHTML='<div class="lab"><span class="k">Lab · Colour harmony</span><div class="two"><svg viewBox="0 0 320 320" style="width:100%;max-width:320px;margin:0 auto;display:block" aria-label="Colour wheel"></svg><div class="ctrl"><div class="chips" data-h><button type="button" data-h="comp" class="on">Complementary</button><button type="button" data-h="analog">Analogous</button><button type="button" data-h="split">Split</button><button type="button" data-h="mono">Monochrome</button></div><label>Base hue <b data-v="hue">30°</b><input type="range" data-k="hue" min="0" max="359" step="1" value="30"></label><div class="swatches" style="height:40px" data-pal></div><p class="tiny" data-txt></p></div></div></div>';
+  var svg=$("svg",mount),hue=$('[data-k="hue"]',mount),huev=$('[data-v="hue"]',mount),pal=$("[data-pal]",mount),txt=$("[data-txt]",mount),mode="comp";
+  var base=""; for(var i=0;i<36;i++){ var a0=(i*10-90)*Math.PI/180,a1=((i+1)*10-90)*Math.PI/180,r0=95,r1=150,p=[160+r0*Math.cos(a0),160+r0*Math.sin(a0),160+r1*Math.cos(a0),160+r1*Math.sin(a0),160+r1*Math.cos(a1),160+r1*Math.sin(a1),160+r0*Math.cos(a1),160+r0*Math.sin(a1)]; base+='<path d="M'+p[0]+' '+p[1]+' L'+p[2]+' '+p[3]+' A'+r1+' '+r1+' 0 0 1 '+p[4]+' '+p[5]+' L'+p[6]+' '+p[7]+' A'+r0+' '+r0+' 0 0 0 '+p[0]+' '+p[1]+'Z" fill="hsl('+(i*10)+' 70% 55%)"/>'; }
+  var D={comp:["Complementary","Opposite hues. Loud. Let one dominate and use the other as an accent."],analog:["Analogous","Neighbouring hues. Calm. Needs value contrast or it goes flat."],split:["Split complementary","A hue plus the neighbours of its opposite. Lively with less tension."],mono:["Monochrome","One hue in many values. Restful. Black and white is the extreme."]};
+  function draw(){ var h=+hue.value; huev.textContent=h+"°"; var hs=mode==="comp"?[h,h+180]:mode==="analog"?[h-30,h,h+30]:mode==="split"?[h,h+150,h+210]:[h,h,h];
+    svg.innerHTML=base+hs.map(function(x,i){ x=((x%360)+360)%360; var a=(x-90)*Math.PI/180,l=mode==="mono"?[55,35,75][i]:55; return '<circle cx="'+(160+122*Math.cos(a))+'" cy="'+(160+122*Math.sin(a))+'" r="14" fill="hsl('+x+' 70% '+l+'%)" stroke="var(--ink)" stroke-width="3"/>'; }).join("")+'<circle cx="160" cy="160" r="70" fill="var(--card)"/><text x="160" y="166" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="var(--ink)">'+D[mode][0]+'</text>';
+    pal.innerHTML=hs.map(function(x,i){ x=((x%360)+360)%360; var l=mode==="mono"?[55,35,75][i]:55; return '<button type="button" tabindex="-1" style="background:hsl('+x+' 70% '+l+'%)" aria-hidden="true"></button>'; }).join(""); txt.textContent=D[mode][1]; }
+  hue.addEventListener("input",draw);
+  $$("[data-h] button",mount).forEach(function(b){ b.addEventListener("click",function(){ mode=b.dataset.h; $$("[data-h] button",mount).forEach(function(x){x.classList.remove("on");}); b.classList.add("on"); draw(); }); });
+  draw();
+}
+
+/* --- edit sandbox (the small Lightroom) --- */
+var BANDS=["red","orange","yellow","green","aqua","blue","purple","magenta"], BANDH=[0,30,60,120,180,220,275,320];
+function defState(){ var s={temp:0,tint:0,exp:0,con:0,hi:0,sh:0,wh:0,bl:0,lift:0,roll:0,s:0,stH:40,stS:0,hlH:210,hlS:0,vib:0,sat:0,grain:0,vig:0,hal:0,bw:0,bwR:33,bwG:33,bwB:33,hsl:{}}; BANDS.forEach(function(b){ s.hsl[b]={h:0,s:0,l:0}; }); return s; }
+var PRESETS={
+  neutral:{},
+  flat:{exp:-25,con:-20,sh:-10,temp:-6},
+  wbcool:{temp:-45,tint:-10},
+  clip:{exp:35,wh:20},
+  under:{exp:-55,sh:-20},
+  skin:{tint:-45,temp:-10},
+  mixed:{temp:-30},
+  hsl:{hsl:{green:{h:0,s:45,l:20}}},
+  gentle:{temp:8,lift:12,roll:14,s:10,stH:38,stS:12,hlH:210,hlS:4,sat:-8,vib:10,grain:14},
+  film:{temp:10,lift:14,roll:18,s:12,stH:35,stS:14,hlH:200,hlS:5,sat:-10,vib:12,grain:24,hal:12},
+  ross:{temp:15,tint:3,lift:8,roll:20,s:8,stH:36,stS:12,hlH:210,hlS:0,sat:-6,vib:8,grain:25},
+  portra:{temp:12,lift:12,roll:16,s:4,stH:35,stS:10,hlH:45,hlS:4,sat:-12,vib:14,hsl:{orange:{h:0,s:-5,l:10},green:{h:5,s:-20,l:-5}},grain:16},
+  kodachrome:{temp:0,lift:2,roll:6,s:28,bl:-10,stH:0,stS:0,hlH:0,hlS:0,sat:12,hsl:{red:{h:0,s:25,l:-5},blue:{h:-5,s:5,l:-10}},grain:10},
+  cinestill:{temp:-30,tint:5,lift:10,roll:14,s:10,stH:190,stS:14,hlH:30,hlS:6,sat:-5,hal:30,grain:20},
+  hp5:{bw:1,bwR:45,bwG:35,bwB:20,lift:12,roll:10,s:14,grain:35},
+  bw:{bw:1,bwR:33,bwG:33,bwB:33}
+};
+function applyPreset(st,name){ var p=PRESETS[name]||{}; var n=defState(); Object.keys(p).forEach(function(k){ if(k==="hsl"){ Object.keys(p.hsl).forEach(function(b){ n.hsl[b]=Object.assign({},n.hsl[b],p.hsl[b]); }); } else n[k]=p[k]; }); Object.keys(n).forEach(function(k){ st[k]=n[k]; }); }
+var BASE=null;
+function baseImage(){
+  if(BASE) return BASE;
+  var W=480,H=360,c=document.createElement("canvas"); c.width=W; c.height=H; var b=c.getContext("2d");
+  var g=b.createLinearGradient(0,0,0,H*.55); g.addColorStop(0,"#6fa8c8"); g.addColorStop(1,"#b9d4e2"); b.fillStyle=g; b.fillRect(0,0,W,H*.55);
+  b.fillStyle="#2f8aa0"; b.fillRect(0,H*.55,W,H*.17);
+  b.fillStyle="#e3d3b4"; b.fillRect(0,H*.72,W,H*.28);
+  b.fillStyle="#3f6b3a"; b.beginPath(); b.ellipse(405,215,70,46,0,0,6.283); b.fill(); b.fillStyle="#5b8f4a"; b.beginPath(); b.ellipse(430,200,38,28,0,0,6.283); b.fill();
+  b.fillStyle="#f6f3ea"; b.fillRect(40,70,80,110); b.fillStyle="#ffffff"; b.fillRect(50,80,60,40);
+  b.fillStyle="#1d1b1a"; b.fillRect(0,300,170,60); b.fillStyle="#0b0b0b"; b.fillRect(0,330,90,30);
+  b.fillStyle="#c23b2a"; b.fillRect(300,268,46,52);
+  b.fillStyle="#d8a37c"; b.beginPath(); b.arc(215,205,62,0,6.283); b.fill();
+  b.fillStyle="#3a2a22"; b.beginPath(); b.arc(215,182,64,3.3,6.1); b.fill();
+  b.fillStyle="#7b4a3a"; b.beginPath(); b.arc(215,228,7,0,6.283); b.fill();
+  b.fillStyle="#2b2f3a"; b.beginPath(); b.moveTo(140,360); b.quadraticCurveTo(150,275,215,268); b.quadraticCurveTo(280,275,290,360); b.closePath(); b.fill();
+  b.fillStyle="#ffe9a8"; b.beginPath(); b.arc(380,60,14,0,6.283); b.fill();
+  BASE={w:W,h:H,data:b.getImageData(0,0,W,H).data};
+  return BASE;
+}
+function rgb2hsl(r,g,b){ var mx=Math.max(r,g,b),mn=Math.min(r,g,b),h=0,s=0,l=(mx+mn)/2,d=mx-mn; if(d>0){ s=l>0.5?d/(2-mx-mn):d/(mx+mn); if(mx===r) h=((g-b)/d+(g<b?6:0)); else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; } return [h,s,l]; }
+function hsl2rgb(h,s,l){ h=((h%360)+360)%360; var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,r,g,b; if(h<60){r=c;g=x;b=0;}else if(h<120){r=x;g=c;b=0;}else if(h<180){r=0;g=c;b=x;}else if(h<240){r=0;g=x;b=c;}else if(h<300){r=x;g=0;b=c;}else{r=c;g=0;b=x;} return [r+m,g+m,b+m]; }
+function hueRgb(h){ var c=hsl2rgb(h,1,0.5); return [c[0]-0.5,c[1]-0.5,c[2]-0.5]; }
+function curveFn(lift,roll,sc){ var L=lift/100*0.45,R=roll/100*0.45,k=sc/100*2.2; return function(x){ var y=x; if(k!==0){ var kk=4+Math.abs(k)*4; y=1/(1+Math.exp(-(x-0.5)*kk)); var lo=1/(1+Math.exp(0.5*kk)),hi=1/(1+Math.exp(-0.5*kk)); y=(y-lo)/(hi-lo); y=k>0?x+(y-x)*Math.min(1,k):x-(y-x)*Math.min(1,-k)*0.6; } return clamp(L+y*(1-L-R),0,1); }; }
+function renderEdit(st,out,hist,before){
+  var B=baseImage(),W=B.w,H=B.h,src=B.data,d=out.data;
+  if(before){ d.set(src); if(hist) drawHist(hist,d); return; }
+  var f=curveFn(st.lift,st.roll,st.s), lut=new Float32Array(1024); for(var i=0;i<1024;i++) lut[i]=f(i/1023);
+  var ex=Math.pow(2,st.exp/100*2), con=1+st.con/100*0.8, tr=1+st.temp/300, tb=1-st.temp/300, tg=1-st.tint/300;
+  var hslOn=BANDS.some(function(b){ var x=st.hsl[b]; return x.h||x.s||x.l; });
+  var stC=hueRgb(st.stH), hlC=hueRgb(st.hlH), stA=st.stS/100*0.35, hlA=st.hlS/100*0.3;
+  var bwS=st.bwR+st.bwG+st.bwB||1, seed=11; function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
+  var gr=st.grain/100*0.45, hal=st.hal/100;
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+    var i=(y*W+x)*4, r=src[i]/255,g=src[i+1]/255,b=src[i+2]/255;
+    r*=tr*ex; b*=tb*ex; g*=tg*ex;
+    var lum=0.3*r+0.59*g+0.11*b;
+    if(st.hi){ var wh=clamp(lum,0,1); wh*=wh; var k=st.hi/100*0.5*wh; r+=k*(1-r); g+=k*(1-g); b+=k*(1-b); if(st.hi<0){ /* already handled via sign of k */ } }
+    if(st.sh){ var ws=clamp(1-lum,0,1); ws*=ws; var k2=st.sh/100*0.45*ws; r+=k2; g+=k2; b+=k2; }
+    if(st.wh){ var k3=1+st.wh/100*0.25*clamp(lum,0,1); r*=k3; g*=k3; b*=k3; }
+    if(st.bl){ var k4=st.bl/100*0.2*clamp(1-lum,0,1); r+=k4; g+=k4; b+=k4; }
+    if(st.con!==0){ r=(r-0.5)*con+0.5; g=(g-0.5)*con+0.5; b=(b-0.5)*con+0.5; }
+    r=lut[clamp(Math.round(r*1023),0,1023)]; g=lut[clamp(Math.round(g*1023),0,1023)]; b=lut[clamp(Math.round(b*1023),0,1023)];
+    if(hslOn||st.vib||st.sat){
+      var hh=rgb2hsl(r,g,b), h=hh[0], s=hh[1], l=hh[2];
+      if(hslOn&&s>0.04){ var bi=0,bd=999; for(var q=0;q<8;q++){ var dd=Math.abs(((h-BANDH[q]+540)%360)-180); if(dd<bd){bd=dd;bi=q;} } var w=clamp(1-bd/40,0,1)*clamp(s*3,0,1), hb=st.hsl[BANDS[bi]]; h+=hb.h*0.3*w; s=clamp(s*(1+hb.s/100*w),0,1); l=clamp(l+hb.l/100*0.25*w*s,0,1); }
+      if(st.vib){ s=clamp(s+(st.vib/100)*0.5*(1-s)*s*2,0,1); }
+      if(st.sat){ s=clamp(s*(1+st.sat/100),0,1); }
+      var c=hsl2rgb(h,s,l); r=c[0]; g=c[1]; b=c[2];
+    }
+    lum=0.3*r+0.59*g+0.11*b;
+    if(stA){ var ws2=Math.pow(clamp(1-lum,0,1),1.6)*stA; r+=stC[0]*ws2; g+=stC[1]*ws2; b+=stC[2]*ws2; }
+    if(hlA){ var wh2=Math.pow(clamp(lum,0,1),2.2)*hlA; r+=hlC[0]*wh2; g+=hlC[1]*wh2; b+=hlC[2]*wh2; }
+    if(st.bw){ var gv=(r*st.bwR+g*st.bwG+b*st.bwB)/bwS; r=g=b=gv; }
+    if(st.vig){ var dx=(x-W/2)/(W/2),dy=(y-H/2)/(H/2); var vg=1-st.vig/100*0.6*(dx*dx+dy*dy); r*=vg; g*=vg; b*=vg; }
+    if(gr){ var n=(rnd()-0.5)*gr*(1-Math.abs(lum-0.5)*1.2); r+=n; g+=n; b+=n; }
+    d[i]=clamp(r*255,0,255); d[i+1]=clamp(g*255,0,255); d[i+2]=clamp(b*255,0,255); d[i+3]=255;
+  }
+  if(hal){ /* cheap halation: warm bloom around the brightest pixels */
+    var bl=new Float32Array(W*H); for(var p=0;p<W*H;p++){ var L2=(d[p*4]*0.3+d[p*4+1]*0.59+d[p*4+2]*0.11)/255; bl[p]=L2>0.85?(L2-0.85)/0.15:0; }
+    var rad=10; for(var y2=0;y2<H;y2++)for(var x2=0;x2<W;x2++){ var acc=0,cnt=0; for(var oy=-rad;oy<=rad;oy+=5)for(var ox=-rad;ox<=rad;ox+=5){ var yy=y2+oy,xx=x2+ox; if(yy<0||yy>=H||xx<0||xx>=W) continue; acc+=bl[yy*W+xx]; cnt++; } var a=acc/cnt*hal*1.2; if(a>0.004){ var j=(y2*W+x2)*4; d[j]=clamp(d[j]+a*255,0,255); d[j+1]=clamp(d[j+1]+a*90,0,255); } }
+  }
+  if(hist) drawHist(hist,d);
+}
+function drawHist(cv,d){ var ctx=cv.getContext("2d"),W=cv.width,H=cv.height,bins=new Float32Array(64); for(var i=0;i<d.length;i+=16){ var l=(d[i]*0.3+d[i+1]*0.59+d[i+2]*0.11)/255; bins[Math.min(63,Math.floor(l*64))]++; } var mx=0; for(var k=0;k<64;k++) if(bins[k]>mx) mx=bins[k]; var cs=getComputedStyle(document.documentElement); ctx.fillStyle=cs.getPropertyValue("--bg").trim()||"#fff"; ctx.fillRect(0,0,W,H); ctx.fillStyle=cs.getPropertyValue("--accent").trim()||"#0f6f72"; var bw=W/64; for(var j=0;j<64;j++){ var hh=bins[j]/mx*(H-6); ctx.fillRect(j*bw,H-hh,bw-1,hh); } ctx.fillStyle=cs.getPropertyValue("--bad").trim()||"#a63d2a"; if(bins[63]/mx>0.5) ctx.fillRect(W-4,0,4,H); if(bins[0]/mx>0.5) ctx.fillRect(0,0,4,H); }
+
+function labEdit(mount,opt){
+  opt=opt||{}; var st=defState(); applyPreset(st,opt.preset||"neutral");
+  var PANELS=[
+    {id:"wb",t:"White balance",sl:[["temp","Temperature",-100,100],["tint","Tint",-100,100]]},
+    {id:"basic",t:"Light",sl:[["exp","Exposure",-100,100],["con","Contrast",-100,100],["hi","Highlights",-100,100],["sh","Shadows",-100,100],["wh","Whites",-100,100],["bl","Blacks",-100,100]]},
+    {id:"curve",t:"Tone curve",sl:[["lift","Lift blacks (fade)",0,40],["roll","Roll off highlights",0,40],["s","Midtone S",-30,40]]},
+    {id:"hsl",t:"Colour mixer (HSL)",hsl:true},
+    {id:"grade",t:"Colour grading",sl:[["stH","Shadow hue",0,359],["stS","Shadow saturation",0,100],["hlH","Highlight hue",0,359],["hlS","Highlight saturation",0,100],["vib","Vibrance",-100,100],["sat","Saturation",-100,100]]},
+    {id:"fx",t:"Effects",sl:[["grain","Grain",0,100],["hal","Halation",0,100],["vig","Vignette",0,100]]},
+    {id:"bw",t:"Black and white",sl:[["bw","Black and white (0 off, 1 on)",0,1],["bwR","Red channel",0,100],["bwG","Green channel",0,100],["bwB","Blue channel",0,100]]}
+  ];
+  var show=opt.panels||PANELS.map(function(p){return p.id;}), band="orange";
+  var h='<div class="lab"><span class="k">'+(opt.compact?"Lab · Edit":"Sandbox · A small Lightroom")+'</span><div class="edit"><div class="stage"><canvas class="img" width="480" height="360" aria-label="Sample photo being edited"></canvas><canvas class="hist" width="480" height="64" aria-label="Histogram"></canvas><div class="bar"><button class="btn" type="button" data-before>Hold for Before</button><button class="btn" type="button" data-reset>Reset</button><select data-preset aria-label="Preset"><option value="">Preset…</option><option value="gentle">Gentle film</option><option value="film">Film</option><option value="ross">Ross look</option><option value="portra">Portra 400</option><option value="kodachrome">Kodachrome</option><option value="cinestill">CineStill 800T</option><option value="hp5">Ilford HP5</option><option value="neutral">Neutral</option></select></div><p class="tiny">The sample has sky, sea, sand, skin, a red object, greenery, a white window, a lamp and a dark corner, so every tool has something to act on.</p></div><div class="panels">';
+  PANELS.forEach(function(p){ var on=show.indexOf(p.id)>=0; h+='<details class="panel'+(on&&opt.compact?' focus':'')+'"'+(on?' open':'')+' data-panel="'+p.id+'"><summary>'+p.t+'<span class="hint">'+(on?'':'optional')+'</span></summary><div class="in">';
+    if(p.hsl){ h+='<div class="swatches" data-bands>'+BANDS.map(function(b,i){ return '<button type="button" data-band="'+b+'" style="background:hsl('+BANDH[i]+' 70% 55%)" aria-label="'+b+'"'+(b===band?' class="on"':'')+'></button>'; }).join("")+'</div>'; [["h","Hue shift",-100,100],["s","Saturation",-100,100],["l","Luminance",-100,100]].forEach(function(x){ h+='<label class="sl">'+x[1]+' <span data-hv="'+x[0]+'">0</span><input type="range" data-hsl="'+x[0]+'" min="'+x[2]+'" max="'+x[3]+'" step="1" value="0"></label>'; }); }
+    else p.sl.forEach(function(x){ h+='<label class="sl">'+x[1]+' <span data-sv="'+x[0]+'">'+st[x[0]]+'</span><input type="range" data-s="'+x[0]+'" min="'+x[2]+'" max="'+x[3]+'" step="1" value="'+st[x[0]]+'"></label>'; });
+    h+='</div></details>'; });
+  h+='</div></div></div>';
+  mount.innerHTML=h;
+  var img=$(".img",mount), hist=$(".hist",mount), ctx=img.getContext("2d"), out=ctx.createImageData(480,360), pending=false, before=false;
+  function syncUI(){ $$("[data-s]",mount).forEach(function(inp){ inp.value=st[inp.dataset.s]; $('[data-sv="'+inp.dataset.s+'"]',mount).textContent=st[inp.dataset.s]; }); $$("[data-hsl]",mount).forEach(function(inp){ inp.value=st.hsl[band][inp.dataset.hsl]; $('[data-hv="'+inp.dataset.hsl+'"]',mount).textContent=st.hsl[band][inp.dataset.hsl]; }); }
+  function paint(){ if(pending) return; pending=true; requestAnimationFrame(function(){ pending=false; renderEdit(st,out,hist,before); ctx.putImageData(out,0,0); }); }
+  $$("[data-s]",mount).forEach(function(inp){ inp.addEventListener("input",function(){ st[inp.dataset.s]=+inp.value; $('[data-sv="'+inp.dataset.s+'"]',mount).textContent=inp.value; paint(); }); });
+  $$("[data-hsl]",mount).forEach(function(inp){ inp.addEventListener("input",function(){ st.hsl[band][inp.dataset.hsl]=+inp.value; $('[data-hv="'+inp.dataset.hsl+'"]',mount).textContent=inp.value; paint(); }); });
+  $$("[data-band]",mount).forEach(function(b){ b.addEventListener("click",function(){ band=b.dataset.band; $$("[data-band]",mount).forEach(function(x){x.classList.remove("on");}); b.classList.add("on"); syncUI(); }); });
+  var bb=$("[data-before]",mount); function bOn(e){ e.preventDefault(); before=true; paint(); } function bOff(){ if(before){ before=false; paint(); } }
+  bb.addEventListener("pointerdown",bOn); bb.addEventListener("pointerup",bOff); bb.addEventListener("pointerleave",bOff); bb.addEventListener("keydown",function(e){ if(e.key===" "||e.key==="Enter"){ bOn(e);} }); bb.addEventListener("keyup",bOff);
+  $("[data-reset]",mount).addEventListener("click",function(){ applyPreset(st,"neutral"); syncUI(); paint(); });
+  $("[data-preset]",mount).addEventListener("change",function(){ if(this.value){ applyPreset(st,this.value); syncUI(); paint(); } });
+  syncUI(); paint();
+  if(window.matchMedia){ try{ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paint); }catch(e){} }
+}
+function renderSandbox(){ var m=$("#v-lab"); if(m.dataset.built) return; m.dataset.built="1"; m.innerHTML='<div class="pv"><h1>Sandbox</h1><p class="tiny" style="max-width:62ch">A simplified Lightroom on a sample photo. Every panel is open. Try a preset, then hold Before to see what it did, then rebuild it from Neutral by hand. When you can, you understand it.</p></div><div id="sandmount"></div>'; labEdit($("#sandmount"),{compact:false}); }
+
+/* ===================== REVIEW ===================== */
+function renderReview(){
+  var m=$("#v-review"), now=Date.now(), due=[], later=0;
+  Object.keys(S.missed).forEach(function(k){ if(S.missed[k].due<=now) due.push(k); else later++; });
+  var h='<div class="pv"><h1>Review</h1><p class="tiny" style="max-width:60ch">Questions you missed come back after a day, then a week, then a month. Answer from memory first.</p></div>';
+  if(!due.length){ h+='<div class="empty">'+(later?later+' question'+(later>1?'s':'')+' waiting for a later date. Nothing due right now.':'Nothing to review. Missed quiz questions will appear here.')+'</div>'; m.innerHTML=h; return; }
+  var k=due[0], parts=k.split(":"), l=lessonById(parts[0]), q=l&&l.quiz[+parts[1]];
+  if(!q){ delete S.missed[k]; save(); renderReview(); return; }
+  h+='<div class="quiz"><h3>From '+esc(l.t)+' · '+due.length+' due</h3><div class="q"><p>'+esc(q.q)+'</p><div class="opts">'+q.o.map(function(o,oi){ return '<button type="button" data-o="'+oi+'">'+esc(o)+'</button>'; }).join("")+'</div><div class="why">'+esc(q.w)+'</div></div><div class="lnav"><a class="btn" href="#l-'+l.id+'">Reread the lesson</a><button class="btn primary" type="button" data-next hidden>Next</button></div></div>';
+  m.innerHTML=h;
+  $$(".opts button",m).forEach(function(b){ b.addEventListener("click",function(){ $$(".opts button",m).forEach(function(x){x.disabled=true;}); var ok=+b.dataset.o===q.a; b.classList.add(ok?"right":"wrong"); if(!ok) $$(".opts button",m)[q.a].classList.add("right"); $(".why",m).classList.add("on"); var e=S.missed[k]; if(ok){ e.n=(e.n||0)+1; var gaps=[604800000,2592000000]; if(e.n>gaps.length) delete S.missed[k]; else e.due=Date.now()+gaps[e.n-1]; S.xp+=2; } else { e.n=0; e.due=Date.now()+86400000; } touchDay(); save(); $("[data-next]",m).hidden=false; }); });
+  $("[data-next]",m).addEventListener("click",renderReview);
+}
+
+/* ===================== PROGRESS ===================== */
+function renderProgress(){
+  var m=$("#v-progress"), doneN=Object.keys(S.done).length, perf=Object.keys(S.quiz).filter(function(k){ var l=lessonById(k); return l&&S.quiz[k]===l.quiz.length; }).length, missed=Object.keys(S.missed).length;
+  var badges=[["First stop","Complete one lesson",doneN>=1],["Foundations","Finish Beginner",LEVELS[0].lessons.every(function(l){return S.done[l.id];})],["Craft","Finish Intermediate",LEVELS[1].lessons.every(function(l){return S.done[l.id];})],["Colourist","Finish Advanced",LEVELS[2].lessons.every(function(l){return S.done[l.id];})],["Voice","Finish Masterclass",LEVELS[3].lessons.every(function(l){return S.done[l.id];})],["Seven days","A seven-day streak",streak()>=7],["Clean sheet","Ten perfect quizzes",perf>=10]];
+  m.innerHTML='<div class="pv"><h1>Progress</h1></div><div class="tiles"><div class="tile"><span class="k">Lessons</span><b>'+doneN+' / '+ALL.length+'</b></div><div class="tile"><span class="k">XP</span><b>'+S.xp+'</b></div><div class="tile"><span class="k">Streak</span><b>'+streak()+'</b></div><div class="tile"><span class="k">Perfect quizzes</span><b>'+perf+'</b></div><div class="tile"><span class="k">In review</span><b>'+missed+'</b></div><div class="tile"><span class="k">Days active</span><b>'+S.days.length+'</b></div></div><h3 class="section-k">Badges</h3><div class="badges">'+badges.map(function(b){ return '<span class="badge'+(b[2]?' on':'')+'" title="'+esc(b[1])+'">'+esc(b[0])+'</span>'; }).join("")+'</div><p class="tiny" style="margin-top:22px">Progress is saved in this browser only. Clearing site data resets it.</p><button class="btn danger" type="button" id="resetall">Reset all progress</button>';
+  var rb=$("#resetall"), armed=false; rb.addEventListener("click",function(){ if(!armed){ armed=true; rb.textContent="Tap again to confirm reset"; setTimeout(function(){ armed=false; rb.textContent="Reset all progress"; },4000); return; } S={done:{},quiz:{},missed:{},xp:0,days:[],seen:{}}; save(); renderProgress(); });
+}
+
+refreshStats();
+route();
+})();
+</script>
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
+</body>
+</html>
