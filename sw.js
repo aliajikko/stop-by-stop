@@ -1,5 +1,5 @@
-const CACHE = "grain-v3";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./img/mark.png", "./img/hero.jpg", "./img/field.jpg", "./img/cover-x.jpg", "./img/cover-r.jpg", "./img/cover-b.jpg", "./img/cover-i.jpg", "./img/cover-a.jpg", "./img/cover-m.jpg"];
+const CACHE = "grain-v8";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./fonts/fraunces.woff2", "./fonts/jakarta.woff2", "./img/mark.png", "./img/camera.jpg", "./img/kit-battery.jpg", "./img/kit-cards.jpg", "./img/kit-grip.jpg", "./img/kit-strap.jpg", "./img/kit-hood.jpg", "./img/kit-ring.jpg", "./img/kit-case.jpg", "./img/hero.jpg", "./img/field.jpg", "./img/cover-x.jpg", "./img/cover-r.jpg", "./img/cover-b.jpg", "./img/cover-i.jpg", "./img/cover-a.jpg", "./img/cover-m.jpg", "./img/sample-beach.jpg", "./img/sample-window.jpg", "./img/sample-street.jpg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("grain-") || k.startsWith("stopbystop-")).filter(k => k !== CACHE).map(k => caches.delete(k)))));
