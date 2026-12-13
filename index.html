@@ -643,6 +643,9 @@ body.decking .view.on{animation:none}
 .deck .lab{margin:0}
 .deck .lab .two>div:first-child:has(>canvas){position:sticky;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:4;align-self:start;background:var(--surf);padding-bottom:8px}
 .gen{margin:0;font-size:12.5px;color:var(--fg2)}
+.lab .chips button.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.deck .lab canvas{background:transparent}
+.deck .lab .two>div:first-child:has(>canvas){border-radius:12px 12px 0 0;box-shadow:0 0 0 1px var(--surf)}
 </style>
 </head>
 <body>
@@ -1047,35 +1050,7 @@ function mountLab(type,mount,l){
 }
 
 /* --- exposure --- */
-function labExposure(mount,preset){
-  mount.innerHTML='<div class="lab"><span class="k">Lab · Exposure</span><div class="two"><div><canvas width="960" height="600" aria-label="Simulated scene responding to aperture, shutter and ISO"></canvas></div><div class="ctrl"><label>Scene<select data-k="scene"><option value="nursery">Window light room</option><option value="golden">Beach at golden hour</option><option value="noon">Midday sand and lagoon</option><option value="lamp">Lamp, evening</option></select></label><label>Aperture <b data-v="ap">f/2</b><input type="range" data-k="ap" min="0" max="6" step="1" value="0"></label><label>Shutter speed <b data-v="sh">1/125</b><input type="range" data-k="sh" min="0" max="8" step="1" value="3"></label><label>ISO <b data-v="iso">800</b><input type="range" data-k="iso" min="0" max="6" step="1" value="3"></label><div class="readout" aria-live="polite"></div><div class="chips"><button type="button" data-p="nursery,0,3,3">Sleeping newborn</button><button type="button" data-p="golden,0,6,0">Bump at sunset</button><button type="button" data-p="noon,4,6,0">Lagoon at noon</button><button type="button" data-p="lamp,0,2,6">Evening cuddle</button></div></div></div></div>';
-  var AP=[2,2.8,4,5.6,8,11,16],SH=[1/15,1/30,1/60,1/125,1/250,1/500,1/1000,1/2000,1/4000],SHL=["1/15","1/30","1/60","1/125","1/250","1/500","1/1000","1/2000","1/4000"],ISO=[125,200,400,800,1600,3200,6400];
-  var SC={nursery:{ev:6,sky:["#cfd6d2","#e9e3d8"],floor:"#c9b9a3",lights:false},golden:{ev:11,sky:["#f2b46b","#f6d9a8"],floor:"#d8b98a",lights:true},noon:{ev:15,sky:["#7cc6d6","#d8f1f2"],floor:"#f2ebdc",lights:false},lamp:{ev:3,sky:["#3a2a1f","#6b4a2f"],floor:"#4a3526",lights:true}};
-  var cv=$("canvas",mount),ctx=cv.getContext("2d"),g=function(k){return $('[data-k="'+k+'"]',mount);},v=function(k){return $('[data-v="'+k+'"]',mount);},ro=$(".readout",mount);
-  var seed=7; function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;}
-  function draw(){
-    var sc=SC[g("scene").value],N=AP[+g("ap").value],t=SH[+g("sh").value],iso=ISO[+g("iso").value];
-    v("ap").textContent="f/"+N; v("sh").textContent=SHL[+g("sh").value]; v("iso").textContent=iso;
-    var diff=sc.ev-(Math.log2(N*N/t)-Math.log2(iso/100)), W=cv.width,H=cv.height; seed=7;
-    var gr=ctx.createLinearGradient(0,0,0,H); gr.addColorStop(0,sc.sky[0]); gr.addColorStop(1,sc.sky[1]); ctx.globalAlpha=1; ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
-    var blur=Math.max(0,26/N-1.4),copies=blur<0.6?1:8;
-    for(var c=0;c<copies;c++){ var ox=copies===1?0:Math.cos(c/copies*6.283)*blur*2.2,oy=copies===1?0:Math.sin(c/copies*6.283)*blur*2.2; ctx.globalAlpha=1/copies*(copies===1?1:1.6); ctx.fillStyle="rgba(40,50,55,.35)"; ctx.fillRect(70+ox,90+oy,120,260); ctx.fillRect(760+ox,60+oy,110,300); ctx.fillStyle="rgba(255,255,255,.35)"; ctx.fillRect(80+ox,100+oy,100,110); ctx.fillStyle=sc.floor; ctx.fillRect(ox,420+oy,W,H-420); }
-    ctx.globalAlpha=1;
-    [[120,70],[260,140],[690,110],[820,200],[560,60],[900,90],[330,60],[640,220]].forEach(function(p){ var r=sc.lights?Math.max(3,46/N):Math.max(2,28/N); var rg=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],r); var col=sc.lights?"255,224,170":"255,255,255"; rg.addColorStop(0,"rgba("+col+","+(N<=4?.55:.85)+")"); rg.addColorStop(.85,"rgba("+col+","+(N<=4?.35:.4)+")"); rg.addColorStop(1,"rgba("+col+",0)"); ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(p[0],p[1],r,0,6.283); ctx.fill(); });
-    ctx.fillStyle="#d9a77f"; ctx.beginPath(); ctx.arc(470,250,70,0,6.283); ctx.fill(); ctx.fillStyle="#2d3c40"; ctx.beginPath(); ctx.moveTo(340,520); ctx.quadraticCurveTo(350,340,470,330); ctx.quadraticCurveTo(590,340,600,520); ctx.closePath(); ctx.fill(); ctx.fillStyle="#3b2a22"; ctx.beginPath(); ctx.arc(470,225,72,3.3,6.1); ctx.fill();
-    var len=Math.min(260,1500*t),steps=Math.max(1,Math.round(len/3)); for(var s=0;s<steps;s++){ ctx.globalAlpha=steps===1?1:Math.min(1,2.2/steps); ctx.fillStyle="#e2b48e"; ctx.beginPath(); ctx.arc(640+s*(len/steps),400,26,0,6.283); ctx.fill(); } ctx.globalAlpha=1;
-    if(diff<0){ ctx.fillStyle="rgba(0,0,0,"+Math.min(.96,1-Math.pow(2,diff))+")"; ctx.fillRect(0,0,W,H); } else if(diff>0){ ctx.fillStyle="rgba(255,255,255,"+Math.min(.95,1-Math.pow(2,-diff*0.9))+")"; ctx.fillRect(0,0,W,H); }
-    var amt=Math.log2(iso/125)/Math.log2(6400/125); if(amt>0.02){ var img=ctx.getImageData(0,0,W,H),d=img.data,a=amt*70; for(var i=0;i<d.length;i+=4){ var n=(rnd()-.5)*a; d[i]+=n; d[i+1]+=n; d[i+2]+=n; } ctx.putImageData(img,0,0); }
-    var vd,cls; if(Math.abs(diff)<=0.5){vd="Well exposed";cls="ok";} else if(diff<0){vd="Too dark by "+Math.abs(diff).toFixed(1)+" stops";cls="bad";} else {vd="Too bright by "+diff.toFixed(1)+" stops";cls="bad";}
-    ro.innerHTML='<span class="v '+cls+'">'+vd+'</span><span>'+(diff<-0.5?"Open the aperture, slow the shutter, or raise ISO.":diff>0.5?"Close the aperture, speed the shutter, lower ISO, or add an ND filter.":"Keep these settings for this light.")+'</span><span><b>Aperture:</b> '+(N<=2.8?"Background melts. Only the near eye sharp.":N<=5.6?"Background soft but readable. Two or three people.":"Most of the scene sharp.")+'</span><span><b>Shutter:</b> '+(t<=1/500?"Running and splashing frozen.":t<=1/160?"People sharp, even laughing. Running may blur.":t<=1/60?"Fine for still people. Small movements may blur.":"Anything moving will blur.")+'</span><span><b>ISO:</b> '+(iso<=800?"Clean.":iso<=3200?"Fine grain, like film.":"Visible grain.")+'</span>';
-  }
-  ["scene","ap","sh","iso"].forEach(function(k){ g(k).addEventListener("input",draw); });
-  $$(".chips button",mount).forEach(function(b){ b.addEventListener("click",function(){ var p=b.dataset.p.split(","); g("scene").value=p[0]; g("ap").value=p[1]; g("sh").value=p[2]; g("iso").value=p[3]; draw(); }); });
-  if(preset==="motion"){ g("scene").value="noon"; g("ap").value=3; g("sh").value=1; g("iso").value=0; }
-  if(preset==="iso"){ g("scene").value="lamp"; g("ap").value=0; g("sh").value=3; g("iso").value=6; }
-  if(preset==="dof"){ g("scene").value="golden"; g("ap").value=0; g("sh").value=6; g("iso").value=0; }
-  draw();
-}
+/* The exposure lab lives in _explab.js */
 
 /* --- light --- */
 function labLight(mount,preset){
@@ -1256,6 +1231,78 @@ function labEdit(mount,opt){
   syncUI(); paint(); markSample();
   if(window.matchMedia){ try{ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paint); }catch(e){} }
 }
+/* ===================== PHOTOGRAPHIC EXPOSURE LAB ===================== */
+/* Each scene is an empty background plate plus a cut-out animal, placed at EXBOX [x,y,w,h] on a 960x640 frame (written by the art step). */
+/* v is how fast the animal crosses the frame in pixels a second. hz and ft describe the ground: blur fades from the horizon to the feet. */
+var EXSC={
+ room:{n:"Cat by the window",ev:6,v:500,who:"The cat",hz:.5,ft:.79},
+ golden:{n:"Heron at sunset",ev:11,v:200,who:"The heron",hz:.42,ft:.84},
+ noon:{n:"Tern at midday",ev:15,v:1700,who:"The tern",hz:1,ft:2},
+ lamp:{n:"Asleep by the lamp",ev:3,v:25,who:"The cat",hz:.5,ft:.78}
+}, EXIM={};
+var EXBOX={room:[87,233,693,287],golden:[290,130,390,436],noon:[242,114,412,325],lamp:[279,320,390,185]};
+function exLoad(k,cb){
+  var s=EXIM[k]; if(s&&s.ok) return cb(s); if(s){ s.q.push(cb); return; }
+  s=EXIM[k]={ok:false,q:[cb],n:0};
+  function one(){ if(++s.n===2){ var t=document.createElement("canvas"); t.width=360; t.height=240; t.getContext("2d",{willReadFrequently:true}).drawImage(s.bg,0,0,360,240); s.sm=t; t=document.createElement("canvas"); t.width=720; t.height=480; t.getContext("2d",{willReadFrequently:true}).drawImage(s.bg,0,0,720,480); s.bg=t; var b=EXBOX[k]; t=document.createElement("canvas"); t.width=Math.round(b[2]*.75); t.height=Math.round(b[3]*.75); t.getContext("2d",{willReadFrequently:true}).drawImage(s.fg,0,0,t.width,t.height); s.fg=t; s.ok=true; s.q.forEach(function(f){ f(s); }); s.q=[]; } }
+  s.bg=new Image(); s.fg=new Image(); s.bg.onload=s.fg.onload=one; s.bg.onerror=s.fg.onerror=function(){ delete EXIM[k]; };
+  s.bg.src="img/lab-"+k+".jpg"; s.fg.src="img/lab-"+k+"-cut.webp";
+}
+function labExposure(mount,preset){
+  var START={room:"room,0,3,3",golden:"golden,0,5,0",noon:"noon,4,5,0",lamp:"lamp,0,2,5"};
+  mount.innerHTML='<div class="lab"><span class="k">Lab · Exposure</span><div class="two"><div><canvas width="720" height="480" role="img" aria-label="Photograph that responds to aperture, shutter speed and ISO"></canvas></div><div class="ctrl"><div class="readout" aria-live="polite"></div><label>Aperture <b data-v="ap">f/2</b><input type="range" data-k="ap" min="0" max="6" step="1" value="0"></label><label>Shutter speed <b data-v="sh">1/125</b><input type="range" data-k="sh" min="0" max="8" step="1" value="3"></label><label>ISO <b data-v="iso">800</b><input type="range" data-k="iso" min="0" max="6" step="1" value="3"></label><div class="chips">'+Object.keys(EXSC).map(function(k){ return '<button type="button" data-p="'+START[k]+'">'+EXSC[k].n+'</button>'; }).join("")+'</div></div></div><p class="gen">Practice pictures, AI generated for this app.</p></div>';
+  var AP=[2,2.8,4,5.6,8,11,16],SH=[15,30,60,125,250,500,1000,2000,4000],ISO=[125,200,400,800,1600,3200,6400],W=720,H=480,Z=.75;
+  var cv=$("canvas",mount),ctx=cv.getContext("2d",{willReadFrequently:true}),g=function(k){return $('[data-k="'+k+'"]',mount);},v=function(k){return $('[data-v="'+k+'"]',mount);},ro=$(".readout",mount),scene="room",bgKey="",bgc=null,wait=false;
+  function cnv(w,h){ var c=document.createElement("canvas"); c.width=w||W; c.height=h||H; return c; }
+  function c2(c){ return c.getContext("2d",{willReadFrequently:true}); }
+  var strip=cnv(), sx=c2(strip);
+  var noise=new Int8Array(65536),sd=7; function rn(){ sd=(sd*16807)%2147483647; return sd/2147483647; }
+  for(var z=0;z<65536;z++) noise[z]=(rn()+rn()-1)*127;
+  function background(s,sc,N){
+    var key=scene+N; if(key===bgKey) return bgc;
+    var R=Math.max(0,34/N-2.6), c=cnv(), x=c2(c); x.drawImage(s.bg,0,0);
+    if(R>.4){
+      var w=W/2,h=H/2,b=cnv(w,h), y=c2(b), n=0, q=R*Z/2;
+      [[0,1],[.38,7],[.7,12],[1,18]].forEach(function(r){ for(var i=0;i<r[1];i++){ var a=i/r[1]*6.2832+r[0]; n++; y.globalAlpha=1/n; y.drawImage(s.sm,Math.cos(a)*q*r[0]-q,Math.sin(a)*q*r[0]-q,w+2*q,h+2*q); } });
+      if(sc.hz<1){
+        y.globalAlpha=1; y.globalCompositeOperation="destination-in"; var m=y.createLinearGradient(0,0,0,h);
+        m.addColorStop(0,"#000"); m.addColorStop(sc.hz,"#000"); m.addColorStop(sc.ft-.03,"rgba(0,0,0,0)"); m.addColorStop(Math.min(.98,sc.ft+.04),"rgba(0,0,0,0)"); m.addColorStop(1,"rgba(0,0,0,.7)");
+        y.fillStyle=m; y.fillRect(0,0,w,h);
+      }
+      x.drawImage(b,0,0,W,H);
+    }
+    bgKey=key; bgc=c; return c;
+  }
+  function paint(s){
+    var sc=EXSC[scene],N=AP[+g("ap").value],sp=SH[+g("sh").value],iso=ISO[+g("iso").value],diff=sc.ev-(Math.log2(N*N*sp)-Math.log2(iso/100)),len=sc.v/sp,b=EXBOX[scene],i;
+    ctx.drawImage(background(s,sc,N),0,0);
+    if(len<2) ctx.drawImage(s.fg,b[0]*Z,b[1]*Z);
+    else {
+      var n=Math.min(22,Math.ceil(len/1.5)); sx.globalCompositeOperation="source-over"; sx.clearRect(0,0,W,H); sx.globalCompositeOperation="lighter"; sx.globalAlpha=1/n;
+      for(i=0;i<n;i++) sx.drawImage(s.fg,(b[0]+(i/(n-1||1)-.5)*len)*Z,b[1]*Z);
+      ctx.drawImage(strip,0,0);
+    }
+    var img=ctx.getImageData(0,0,W,H),d=img.data,gain=Math.pow(2,clamp(diff,-9,9)),lut=new Uint8ClampedArray(256),wash=clamp((diff-.7)/5,0,1)*.9;
+    for(i=0;i<256;i++) { var o=255*Math.pow(Math.min(1,Math.pow(i/255,2.2)*gain),1/2.2); lut[i]=o+(255-o)*wash; }
+    var amp=Math.max(0,Math.log2(iso/125)/5.68)*.34, q=0;
+    for(i=0;i<d.length;i+=4,q++){ var r=amp?noise[(q*7+((q/W)|0)*131)&65535]*amp:0; d[i]=lut[d[i]]+r; d[i+1]=lut[d[i+1]]+r; d[i+2]=lut[d[i+2]]+r; }
+    ctx.putImageData(img,0,0);
+    var off=Math.abs(diff), vd=off<=.5?"Well exposed":(diff<0?"Too dark by ":"Too bright by ")+off.toFixed(1)+" stops";
+    ro.innerHTML='<span class="v '+(off<=.5?"ok":"bad")+'">'+vd+'</span><span><b>Aperture:</b> '+(N<=2.8?"The background melts away. Only a thin slice is sharp.":N<=5.6?"Background soft but readable. Enough for two or three people.":"Most of the scene is sharp.")+'</span><span><b>Shutter:</b> '+(len<3.5?sc.who+" is sharp.":len<12?sc.who+" is slightly soft.":sc.who+" is smeared but the scene around it is steady. It moved, not you.")+'</span><span><b>ISO:</b> '+(iso<=800?"Clean.":iso<=3200?"Fine grain, like film.":"Visible grain.")+'</span>';
+  }
+  function draw(){
+    v("ap").textContent="f/"+AP[+g("ap").value]; v("sh").textContent="1/"+SH[+g("sh").value]; v("iso").textContent=ISO[+g("iso").value];
+    $$(".chips button",mount).forEach(function(b){ b.classList.toggle("on",b.dataset.p.split(",")[0]===scene); });
+    if(wait) return; wait=true;
+    requestAnimationFrame(function(){ wait=false; var want=scene; exLoad(want,function(s){ if(want===scene&&cv.isConnected) paint(s); }); });
+  }
+  function set(p){ scene=p[0]; g("ap").value=p[1]; g("sh").value=p[2]; g("iso").value=p[3]; draw(); }
+  ["ap","sh","iso"].forEach(function(k){ g(k).addEventListener("input",draw); });
+  $$(".chips button",mount).forEach(function(b){ b.addEventListener("click",function(){ set(b.dataset.p.split(",")); }); });
+  set({motion:["room",0,1,1],iso:["lamp",0,3,6],dof:["golden",0,5,0]}[preset]||["room",0,3,3]);
+  Object.keys(EXSC).forEach(function(k){ exLoad(k,function(){}); });
+}
+
 /* ===================== KNOW YOUR CAMERA ===================== */
 /* Front and back of the X100VI, drawn for this app from the layout in Fujifilm's "Parts of the Camera" manual page. */
 var CAM=[
