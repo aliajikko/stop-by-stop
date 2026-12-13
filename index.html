@@ -197,7 +197,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 .safety .k{color:var(--err);display:block;margin-bottom:4px}
 .menu{font-family:var(--mono);font-size:.82em;background:var(--sunk);border-radius:6px;padding:2px 6px;white-space:normal;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .body td .menu{font-size:.76em;padding:1px 4px;}
-.body td{overflow-wrap:anywhere}
+.body th,.body td{overflow-wrap:break-word;word-break:normal;hyphens:manual}
 .src{font-size:13px;color:var(--fg2)}
 .task{padding:15px 17px;margin:22px 0;font-size:15.5px;display:grid;gap:10px}
 .task .k{color:var(--teal);display:block}
@@ -292,7 +292,7 @@ details.fc .in{padding:0 16px 16px;display:grid;gap:12px}
 @media (min-width:560px){.dial{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .dial div{background:var(--sunk);border-radius:12px;padding:9px 11px;min-width:0}
 .dial div span{display:block;font-family:var(--display);font-size:9.5px;font-weight:600;color:var(--fg2)}
-.dial div b{font-size:14.5px;font-weight:650;line-height:1.25;display:block;margin-top:2px;overflow-wrap:anywhere}
+.dial div b{font-size:14.5px;font-weight:650;line-height:1.25;display:block;margin-top:2px;overflow-wrap:break-word}
 .fc p{margin:0;font-size:15px}
 .fc ul,.fc ol{margin:0;padding-left:1.2em;font-size:15px}
 .fc li{margin:5px 0}
@@ -646,6 +646,7 @@ body.decking .view.on{animation:none}
 .lab .chips button.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .deck .lab canvas{background:transparent}
 .deck .lab .two>div:first-child:has(>canvas){border-radius:12px 12px 0 0;box-shadow:0 0 0 1px var(--surf)}
+@media (max-width:374px){.body th,.body td{padding:9px 5px}.body table{font-size:14px}.tblx{padding:2px 5px}}
 </style>
 </head>
 <body>
