@@ -642,6 +642,7 @@ body.decking .view.on{animation:none}
 .deck .lab input[type=range]{height:34px}
 .deck .lab{margin:0}
 .deck .lab .two>div:first-child:has(>canvas){position:sticky;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:4;align-self:start;background:var(--surf);padding-bottom:8px}
+.gen{margin:0;font-size:12.5px;color:var(--fg2)}
 </style>
 </head>
 <body>
@@ -1500,7 +1501,7 @@ function wireSwipe(el){ var x0=null,y0=0; el.addEventListener("touchstart",funct
 document.addEventListener("keydown",function(e){ if(!DK||!document.body.classList.contains("decking")||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; var k=DK.cards[DK.i].k; if(e.key==="ArrowRight"&&k!=="done"&&k!=="shoot") deckGo(1); if(e.key==="ArrowLeft"&&DK.i>0&&k!=="done") deckGo(-1); });
 
 /* ---------- things to play with ---------- */
-function mountPlay(p,m,l){ ({cam:playCam,dials:playDials,sort:playSort,compare:playCompare,compose:playCompose,focal:playFocal,critique:playCritique})[p.k](m,p); }
+function mountPlay(p,m,l){ var pic={compose:1,focal:1,critique:1,compare:1}[p.k]||(p.k==="sort"&&p.items[0][3]); if(pic) m.insertAdjacentHTML("afterend",'<p class="gen">Practice picture, AI generated for this app.</p>'); ({cam:playCam,dials:playDials,sort:playSort,compare:playCompare,compose:playCompose,focal:playFocal,critique:playCritique})[p.k](m,p); }
 function playMatch(m,pairs){
   var ps=shuffle(pairs).slice(0,4), i=0, right=0;
   function short(t){ if(t.length<=130) return t; var s=t.match(/^.*?[.](?=\s|$)/); return s&&s[0].length>=12&&s[0].length<=150?s[0]:t.slice(0,126).replace(/\s\S*$/,"")+"..."; }
